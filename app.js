@@ -17,10 +17,10 @@ const grid=document.getElementById("subjectGrid"), dialog=document.getElementByI
 const download=document.getElementById("downloadBook"), read=document.getElementById("readBook");
 // Public books are maintained by the repository owner, never uploaded by visitors.
 const books = {
-  physics: "https://mlazemna.com/bb2ph/",
-  chemistry: "https://mlazemna.com/bb2km/",
-  biology: "https://mlazemna.com/bb2bi/",
-  math: "https://mlazemna.com/bb2mth/",
+  physics: "https://up.mlazemna.com/bkz2ph/",
+  chemistry: "https://up.mlazemna.com/bkz2km/",
+  biology: "https://up.mlazemna.com/bkz2bi/",
+  math: "https://up.mlazemna.com/bkz2mth/",
   arabic: "https://mlazemna.com/2ndbkar/",
   french: "https://mlazemna.com/2ndbkfr19/",
   english: "https://mlazemna.com/2ndbken/",
