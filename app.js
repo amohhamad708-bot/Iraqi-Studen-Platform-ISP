@@ -17,6 +17,16 @@ const grid=document.getElementById("subjectGrid"), dialog=document.getElementByI
 const download=document.getElementById("downloadBook"), read=document.getElementById("readBook");
 // Public books are maintained by the repository owner, never uploaded by visitors.
 const books = {
+  physics: "https://mlazimna.com/download.php?id=109&t=book",
+  chemistry: "https://mlazimna.com/download.php?id=111&t=book",
+  biology: "https://mlazimna.com/download.php?id=113&t=book",
+  math: "https://mlazimna.com/download.php?id=107&t=book",
+  arabic: "https://mlazimna.com/download.php?id=102&t=book",
+  french: "https://mlazimna.com/download.php?id=154&t=book",
+  english: "https://mlazimna.com/download.php?id=105&t=book",
+  social: "https://mlazimna.com/download.php?id=115&t=book",
+  ethics: "https://mlazimna.com/download.php?id=116&t=book",
+  computer: "https://mlazimna.com/download.php?id=117&t=book",
   islamic: "كتاب الطالب لمادة القرآن الكريم والتربية الإسلامية للصف الثاني المتوسط.pdf"
 };
 let activeSubject=null;
@@ -39,7 +49,9 @@ function refreshFile(){
   const status=document.getElementById("fileStatus");
   for(const link of [read,download].filter(Boolean)){
     if(file){
-      link.href="./"+file.split("/").map(encodeURIComponent).join("/");
+      const external=file.startsWith("https://");
+      link.href=external ? file : "./"+file.split("/").map(encodeURIComponent).join("/");
+      if(external){link.removeAttribute("download");link.target="_blank";link.rel="noopener noreferrer";}else if(link===download){link.setAttribute("download","");}
       link.classList.remove("disabled");
       link.removeAttribute("aria-disabled");
       link.removeAttribute("tabindex");
@@ -50,7 +62,10 @@ function refreshFile(){
       link.setAttribute("tabindex","-1");
     }
   }
-  status.textContent=file?"الكتاب متوفر للقراءة والتحميل (PDF).":activeSubject.noBook?"هذه المادة لا تحتوي على كتاب. استمتع بالنشاط والإبداع!":"لم تتم إضافة كتاب لهذه المادة بعد.";
+  document.getElementById("extraBookLink")?.remove();
+  const extra = {arabic:[103,"تحميل الجزء الثاني"],english:[106,"تحميل كتاب النشاط"]}[activeSubject.id];
+  if(extra){const a=document.createElement("a");a.id="extraBookLink";a.href="https://mlazimna.com/download.php?id="+extra[0]+"&t=book";a.target="_blank";a.rel="noopener noreferrer";a.textContent=extra[1];a.style.display="block";a.style.marginTop="12px";status.after(a);}
+  status.textContent=file?(file.startsWith("https://")?"الكتاب متوفر عبر صفحة تحميل خارجية (PDF).":"الكتاب متوفر للقراءة والتحميل (PDF)."):activeSubject.noBook?"هذه المادة لا تحتوي على كتاب. استمتع بالنشاط والإبداع!":"لم تتم إضافة كتاب لهذه المادة بعد.";
 }
 document.getElementById("dialogClose").addEventListener("click",()=>dialog.close());
 dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close()});
