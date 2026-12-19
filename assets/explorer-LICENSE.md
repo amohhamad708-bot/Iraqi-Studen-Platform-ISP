@@ -16,5 +16,5 @@ animation clips were created specifically for this project. The export contains
 only visible skin and the fully clothed explorer. No assets from Elden Ring,
 Stumble Guys, Mixamo, or another proprietary game are included.
 
-Explorer GLB: skinned glTF 2.0, three original baked animations (Idle, Walk, Run),
+Explorer GLB: skinned glTF 2.0, four original baked animations (Idle, Walk, Run, Jump), anatomically constrained ankle placement, articulated knees, heel/toe roll, arm counter-swing and finger flexion,
 normal textures, vertex colors, optimized for WebGL.

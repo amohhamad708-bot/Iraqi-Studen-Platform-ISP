@@ -58,7 +58,7 @@ function openMenu(){if(!started||paused)return;pause();$("saveStatus").textConte
 function closeMenu(){$("pauseMenu").hidden=true;unpause()}
 $("menu").onclick=openMenu;$("menuSave").onclick=manualSave;$("saveNow").onclick=manualSave;$("closeMenu").onclick=closeMenu;$("menuResume").onclick=closeMenu;
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&started){if(!$("pauseMenu").hidden)closeMenu();else if(!paused)openMenu()}});
-const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error("timeout")),35000));const engine=import("https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js");const effects=Promise.all([import("https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/postprocessing/EffectComposer.js"),import("https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/postprocessing/RenderPass.js"),import("https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/postprocessing/UnrealBloomPass.js"),import("https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/postprocessing/OutputPass.js"),import("https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/postprocessing/SSAOPass.js").catch(()=>null)]).catch(()=>null);const humanModel=import("https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/loaders/GLTFLoader.js").then(({GLTFLoader})=>new GLTFLoader().loadAsync("./assets/explorer.glb?v=1")).catch(error=>{console.warn("Explorer model unavailable:",error);return null});
+const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error("timeout")),35000));const engine=import("https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js");const effects=Promise.all([import("https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/postprocessing/EffectComposer.js"),import("https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/postprocessing/RenderPass.js"),import("https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/postprocessing/UnrealBloomPass.js"),import("https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/postprocessing/OutputPass.js"),import("https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/postprocessing/SSAOPass.js").catch(()=>null)]).catch(()=>null);const humanModel=import("https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/loaders/GLTFLoader.js").then(({GLTFLoader})=>new GLTFLoader().loadAsync("./assets/explorer.glb?v=2")).catch(error=>{console.warn("Explorer model unavailable:",error);return null});
 $("start").textContent="جارٍ تحميل الشخصية الواقعية…";
 Promise.race([Promise.all([engine,Promise.race([effects,new Promise(resolve=>setTimeout(()=>resolve(null),8000))]),Promise.race([humanModel,new Promise(resolve=>setTimeout(()=>resolve(null),18000))])]),timeout]).then(([T,fx,asset])=>init(T,fx,asset)).catch(e=>{console.warn("Adventure:",e);$("loadError").hidden=false;$("start").textContent="تعذر التحميل"});
 function init(T,fx,asset=null){
@@ -352,21 +352,21 @@ const sharedMaterials=new Set([gold,dark,black,cream,stone,sand,blue,wood,green,
 const sharedTextures=new Set([floorTexture,masonryTex,stoneTex,linenTex,pavingTex,groundDetail,rockDetail,leatherGrain,clothGrain,glowTexture]);
 function retireLevel(root){const geometries=new Set(),materials=new Set(),textures=new Set(),sharedGeometries=new Set(cache.values());root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry&&!sharedGeometries.has(o.geometry))geometries.add(o.geometry);for(const m of (Array.isArray(o.material)?o.material:o.material?[o.material]:[]))if(!sharedMaterials.has(m))materials.add(m);});for(const m of materials){for(const v of Object.values(m))if(v?.isTexture&&!sharedTextures.has(v))textures.add(v);m.dispose()}for(const g of geometries)g.dispose();for(const t of textures)t.dispose();scene.remove(root)}
 // ISP explorer: a genuine weighted MakeHuman-derived human mesh, with original
-// clothing, UV normal textures and three baked animation clips (CC0 core assets).
+// clothing, UV normal textures and four baked animation clips with anatomical foot placement (CC0 core assets).
 let realAvatar=null;
 function installHuman(gltf){
  if(!gltf?.scene||!gltf.animations?.length)return false;
  const model=gltf.scene;
- const idle=gltf.animations.find(a=>a.name==="Idle"),walk=gltf.animations.find(a=>a.name==="Walk"),run=gltf.animations.find(a=>a.name==="Run");
+ const idle=gltf.animations.find(a=>a.name==="Idle"),walk=gltf.animations.find(a=>a.name==="Walk"),run=gltf.animations.find(a=>a.name==="Run"),jump=gltf.animations.find(a=>a.name==="Jump");
  if(!idle||!walk||!run)return false;
  model.name="ISP realistic explorer";model.updateMatrixWorld(true);
- const mixer=new T.AnimationMixer(model),actions={Idle:mixer.clipAction(idle),Walk:mixer.clipAction(walk),Run:mixer.clipAction(run)};
+ const mixer=new T.AnimationMixer(model),actions={Idle:mixer.clipAction(idle),Walk:mixer.clipAction(walk),Run:mixer.clipAction(run)};if(jump){actions.Jump=mixer.clipAction(jump);actions.Jump.setLoop(T.LoopOnce,1);actions.Jump.clampWhenFinished=true;}
  actions.Idle.play();mixer.update(0);
  model.updateMatrixWorld(true);const bounds=new T.Box3().setFromObject(model,true),height=bounds.max.y-bounds.min.y;
  if(!Number.isFinite(height)||height<.30||height>10)return false;
  const scale=2.02/height;model.scale.multiplyScalar(scale);model.position.y-=bounds.min.y*scale;
  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(m?.isMeshStandardMaterial){m.envMapIntensity=.57;if(m.normalMap){m.normalMap.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());m.normalMap.needsUpdate=true;}}}}});
- realAvatar={model,mixer,actions,current:"Idle"};
+ realAvatar={model,mixer,actions,current:"Idle",walkSpeed:1.4*scale,runSpeed:3.4*scale,walkRate:idle?walk.duration/1.10:1,runRate:run.duration/.70,footPhase:-1};
  $("avatarStatus").textContent="الشخصية الواقعية جاهزة";return true;
 }
 if(asset)installHuman(asset);
@@ -377,11 +377,14 @@ function createPlayer(p,x=0,z=16){
 function switchAvatarMotion(name){
  if(!realAvatar||realAvatar.current===name)return;
  const from=realAvatar.actions[realAvatar.current],to=realAvatar.actions[name];if(!to)return;
- to.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();from.crossFadeTo(to,.19,true);realAvatar.current=name;
+ to.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();from.crossFadeTo(to,name==="Jump"?.075:.16,false);realAvatar.current=name;realAvatar.footPhase=-1;
 }
 function animateHuman(mag,run,dt,airborne){
- if(!realAvatar)return;const mode=mag>.08?(run?"Run":"Walk"):"Idle";switchAvatarMotion(mode);
- const act=realAvatar.actions[mode];act.setEffectiveTimeScale(airborne?.50:mode==="Idle"?1:Math.max(.42,mag)*(run?1.27:1.10));realAvatar.mixer.update(Math.max(0,Math.min(dt,.12)));
+ if(!realAvatar)return;const mode=airborne&&realAvatar.actions.Jump?"Jump":mag>.055?(run?"Run":"Walk"):"Idle";switchAvatarMotion(mode);
+ const act=realAvatar.actions[mode],rate=mode==="Jump"?act.getClip().duration/.80:mode==="Idle"?1:Math.max(.06,mag)*(run?realAvatar.runRate:realAvatar.walkRate);
+ act.paused=false;act.setEffectiveTimeScale(rate);realAvatar.mixer.update(Math.max(0,Math.min(dt,.12)));
+ if(mode==="Walk"||mode==="Run"){const contact=Math.floor((act.time/act.getClip().duration)*2);if(contact!==realAvatar.footPhase){if(realAvatar.footPhase>=0)tone(mode==="Run"?106:119,.06,"triangle",.025);realAvatar.footPhase=contact;}}
+
 }
 let renderedWorld=0;function buildLevel(wi){renderedWorld=wi;if(levelRoot){realAvatar?.model.removeFromParent();retireLevel(levelRoot);}levelRoot=new T.Group();scene.add(levelRoot);const w=worlds[wi];worldFires=[];windObjects=[];waterSurfaces=[];ambientFx=null;birdFlock=[];obstacles=[];npcs=[];worldEnv=[0,1,2].map(phase=>atmosphere(wi,phase));lastEnvPhase=-1;scene.background=null;scene.environment=worldEnv[0].rt.texture;scene.fog=new T.Fog(w.sky,28,110);terrain(levelRoot,wi);
  const floor=textureMaterial(mat(w.ground,.96),groundDetail,.063);const f=box(36,.26,48,floor,0,-.14,0,levelRoot);f.userData.background=1;
@@ -414,7 +417,7 @@ let renderedWorld=0;function buildLevel(wi){renderedWorld=wi;if(levelRoot){realA
  player=createPlayer(levelRoot,0,16);player.root.rotation.y=Math.PI;playerShadow=shadow(levelRoot,0,16,.57);playerShadow.material.opacity=.12;lightEnvironment(atmoElapsed,true);
 }
 
-let yaw=0,elevation=3.8,cameraDist=5.15,stickX=0,stickY=0,stickId=null,sprinting=false,jumpRequested=false,vertical=0,phase=0,last=performance.now(),lastDraw=0,lastFoot=0,gateCooldown=0;
+let yaw=0,elevation=3.8,cameraDist=5.15,stickX=0,stickY=0,stickId=null,sprinting=false,jumpRequested=false,vertical=0,phase=0,velocityX=0,velocityZ=0,last=performance.now(),lastDraw=0,lastFoot=0,gateCooldown=0;
 const keys=new Set(),pointerMap=new Map();const stick=$("joystick"),knob=$("stick");let sprintId=null;
 function releaseStick(){stickId=null;stickX=0;stickY=0;knob.style.transform="translate(-50%,-50%)"}
 function updateStick(e){const b=stick.getBoundingClientRect(),r=b.width*.35,dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2,d=Math.hypot(dx,dy),n=Math.max(r,d);stickX=dx/n;stickY=dy/n;if(d<5)stickX=stickY=0;knob.style.transform="translate(calc(-50% + "+(stickX*r)+"px),calc(-50% + "+(stickY*r)+"px))"}
@@ -426,7 +429,7 @@ $("jump").onclick=()=>{if(!paused)jumpRequested=true};$("interact").onclick=inte
 function interact(){if(paused||!currentTarget)return;if(currentTarget.type==="gate")gateAction();else if(currentTarget.type==="secret"){if(state.secrets[state.world])return;state.secrets[state.world]=true;secretChest.lid.rotation.x=-.9;secretChest.token.visible=false;save();syncHUD();notice("اكتشفت مخطوطة سرية! +75 XP");successSound();nearTarget()}else openGuide(currentTarget.index)}
 const mapping={w:"w",a:"a",s:"s",d:"d",arrowup:"w",arrowleft:"a",arrowdown:"s",arrowright:"d",shift:"shift"};
 window.addEventListener("keydown",e=>{if(!started||paused||e.target?.tagName==="BUTTON")return;const k=e.key.toLowerCase();if(mapping[k]){keys.add(mapping[k]);e.preventDefault()}if(k===" "){jumpRequested=true;e.preventDefault()}if(k==="e"&&!e.repeat){interact();e.preventDefault()}});
-window.addEventListener("keyup",e=>keys.delete(mapping[e.key.toLowerCase()]));moveReset=()=>{keys.clear();releaseStick();sprintOff();jumpRequested=false;pointerMap.clear()};window.addEventListener("blur",moveReset);document.addEventListener("visibilitychange",()=>{if(document.hidden){moveReset();if(started)save()}});window.addEventListener("pagehide",()=>{if(started)save()});
+window.addEventListener("keyup",e=>keys.delete(mapping[e.key.toLowerCase()]));moveReset=()=>{keys.clear();releaseStick();sprintOff();jumpRequested=false;velocityX=0;velocityZ=0;pointerMap.clear()};window.addEventListener("blur",moveReset);document.addEventListener("visibilitychange",()=>{if(document.hidden){moveReset();if(started)save()}});window.addEventListener("pagehide",()=>{if(started)save()});
 canvas.addEventListener("pointerdown",e=>{if(paused)return;canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);pointerMap.set(e.pointerId,{x:e.clientX,y:e.clientY,travel:0})});
 canvas.addEventListener("pointermove",e=>{const p=pointerMap.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.travel+=Math.hypot(dx,dy);const other=[...pointerMap.entries()].find(([id])=>id!==e.pointerId)?.[1];if(other){const before=Math.hypot(p.x-other.x,p.y-other.y),after=Math.hypot(e.clientX-other.x,e.clientY-other.y);cameraDist=T.MathUtils.clamp(cameraDist-(after-before)*.018,3.1,9.0);other.travel=100;}else{yaw-=dx*.006;elevation=T.MathUtils.clamp(elevation+dy*.018,2.6,7.0)}p.x=e.clientX;p.y=e.clientY});
 for(const ev of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(ev,e=>{const p=pointerMap.get(e.pointerId);if(ev==="pointerup"&&p&&p.travel<7&&currentTarget?.type==="guide"){const b=canvas.getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),camera);const npc=npcs[currentTarget.index];if(ray.intersectObject(npc.npc.root,true).length||ray.intersectObject(npc.mark).length)interact()}pointerMap.delete(e.pointerId)});
@@ -448,11 +451,19 @@ if(!realAvatar){
 }
 ready=true;$("start").disabled=false;$("start").textContent=xp()?"متابعة المغامرة · "+xp()+" XP":"ابدأ المغامرة";
 let lastStatus=0,drawSignature="";
-function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-last)/1000,.65);last=t;if(document.hidden)return;atmoElapsed+=Math.max(0,Math.min(dt,.1));if(!paused&&started&&state.autoTime)state.hour=(state.hour+dt/25)%24;lightEnvironment(atmoElapsed);
- if(!paused&&started){const mx=stickX+(keys.has("d")?1:0)-(keys.has("a")?1:0),my=stickY+(keys.has("s")?1:0)-(keys.has("w")?1:0),mag=Math.min(1,Math.hypot(mx,my)),norm=Math.max(1,Math.hypot(mx,my));const run=sprinting||keys.has("shift"),speed=player.real?(run?4.9:2.45):(run?6.7:4.0),dx=(Math.cos(yaw)*mx+Math.sin(yaw)*my)/norm,dz=(-Math.sin(yaw)*mx+Math.cos(yaw)*my)/norm,p=player.root.position;
- if(mag>.05){const targetAngle=Math.atan2(dx,dz);const deltaAngle=Math.atan2(Math.sin(targetAngle-player.root.rotation.y),Math.cos(targetAngle-player.root.rotation.y));player.root.rotation.y+=deltaAngle*Math.min(1,dt*13);const steps=Math.max(1,Math.ceil(dt/.045));for(let i=0;i<steps;i++){const sx=dx*speed*dt/steps,sz=dz*speed*dt/steps;if(valid(p.x+sx,p.z))p.x+=sx;if(valid(p.x,p.z+sz))p.z+=sz}phase+=dt*(run?13:9);if(t-lastFoot> (run?240:390)&&p.y<.05){tone(115,.06,"triangle",.025);lastFoot=t}}
+function frame(t){requestAnimationFrame(frame);const dt=Math.max(0,Math.min((t-last)/1000,.12));last=t;if(document.hidden)return;atmoElapsed+=Math.max(0,Math.min(dt,.1));if(!paused&&started&&state.autoTime)state.hour=(state.hour+dt/25)%24;lightEnvironment(atmoElapsed);
+ if(!paused&&started){const mx=stickX+(keys.has("d")?1:0)-(keys.has("a")?1:0),my=stickY+(keys.has("s")?1:0)-(keys.has("w")?1:0),mag=Math.min(1,Math.hypot(mx,my)),norm=Math.max(1,Math.hypot(mx,my));const run=sprinting||keys.has("shift"),speed=player.real?(run?realAvatar.runSpeed:realAvatar.walkSpeed):(run?6.7:4.0),dx=(Math.cos(yaw)*mx+Math.sin(yaw)*my)/norm,dz=(-Math.sin(yaw)*mx+Math.cos(yaw)*my)/norm,p=player.root.position,oldX=p.x,oldZ=p.z;
+ // Ease acceleration, deceleration and facing. The actual accepted collision
+ // displacement, not the requested joystick speed, determines the gait cadence.
+ const targetVX=mag>.05?dx*speed:0,targetVZ=mag>.05?dz*speed:0;
+ const response=player.real?(1-Math.exp(-dt*(mag>.05?12:19))):1;
+ velocityX=T.MathUtils.lerp(velocityX,targetVX,response);velocityZ=T.MathUtils.lerp(velocityZ,targetVZ,response);
+ if(Math.hypot(velocityX,velocityZ)<.025){velocityX=0;velocityZ=0;}
+ if(Math.hypot(velocityX,velocityZ)>.025){const targetAngle=Math.atan2(velocityX,velocityZ);const deltaAngle=Math.atan2(Math.sin(targetAngle-player.root.rotation.y),Math.cos(targetAngle-player.root.rotation.y));player.root.rotation.y+=deltaAngle*Math.min(1,dt*15);
+ const steps=Math.max(1,Math.ceil(dt/.035));for(let i=0;i<steps;i++){const sx=velocityX*dt/steps,sz=velocityZ*dt/steps;if(valid(p.x+sx,p.z))p.x+=sx;else velocityX*=.5;if(valid(p.x,p.z+sz))p.z+=sz;else velocityZ*=.5;}phase+=dt*(run?13:9);if(!player.real&&t-lastFoot>(run?240:390)&&p.y<.05){tone(115,.06,"triangle",.025);lastFoot=t;}}
+ const moved=dt>0?Math.hypot(p.x-oldX,p.z-oldZ)/(dt*speed):0;
  if(jumpRequested&&p.y<=.01){vertical=6.0;tone(260,.12,"triangle",.035)}jumpRequested=false;if(p.y>0||vertical>0){const count=Math.max(1,Math.ceil(dt/.025)),step=dt/count;for(let k=0;k<count;k++){vertical-=15*step;p.y+=vertical*step;if(p.y<0){p.y=0;vertical=0;break}}}
- if(player.real){animateHuman(mag,run,dt,p.y>.03)}else{player.legs.forEach((l,i)=>{const swing=Math.sin(phase+i*Math.PI);l.rotation.x=T.MathUtils.lerp(l.rotation.x,p.y>.03?(i===0?-.38:.25):swing*(mag>.05?(run?.76:.5):0),Math.min(1,dt*14));player.knees[i].rotation.x=T.MathUtils.lerp(player.knees[i].rotation.x,p.y>.03?.48:Math.max(0,-swing)*(mag>.05?(run?.92:.55):0),Math.min(1,dt*14));player.boots[i].rotation.x=-player.knees[i].rotation.x*.35});player.arms.forEach((a,i)=>{a.rotation.x=T.MathUtils.lerp(a.rotation.x,Math.sin(phase+(1-i)*Math.PI)*(mag>.05?(run?.62:.38):0),Math.min(1,dt*12));player.elbows[i].rotation.x=T.MathUtils.lerp(player.elbows[i].rotation.x,run?-.55:-.16,Math.min(1,dt*12))});if(player.scarf)player.scarf.rotation.x=Math.sin(phase*.7)*(mag>.05?.17:.02)-mag*.35;player.head.rotation.y=Math.sin(t*.001)*.025;player.body.position.y=p.y===0&&mag>.05?Math.abs(Math.sin(phase))*.055:Math.sin(t*.0016)*.007;player.body.rotation.z=mag>.05?Math.sin(phase)*.026:Math.sin(t*.001)*.008;}playerShadow.position.set(p.x,.016,p.z);
+ if(player.real){animateHuman(T.MathUtils.clamp(moved,0,1.2),run,dt,p.y>.025)}else{player.legs.forEach((l,i)=>{const swing=Math.sin(phase+i*Math.PI);l.rotation.x=T.MathUtils.lerp(l.rotation.x,p.y>.03?(i===0?-.38:.25):swing*(mag>.05?(run?.76:.5):0),Math.min(1,dt*14));player.knees[i].rotation.x=T.MathUtils.lerp(player.knees[i].rotation.x,p.y>.03?.48:Math.max(0,-swing)*(mag>.05?(run?.92:.55):0),Math.min(1,dt*14));player.boots[i].rotation.x=-player.knees[i].rotation.x*.35});player.arms.forEach((a,i)=>{a.rotation.x=T.MathUtils.lerp(a.rotation.x,Math.sin(phase+(1-i)*Math.PI)*(mag>.05?(run?.62:.38):0),Math.min(1,dt*12));player.elbows[i].rotation.x=T.MathUtils.lerp(player.elbows[i].rotation.x,run?-.55:-.16,Math.min(1,dt*12))});if(player.scarf)player.scarf.rotation.x=Math.sin(phase*.7)*(mag>.05?.17:.02)-mag*.35;player.head.rotation.y=Math.sin(t*.001)*.025;player.body.position.y=p.y===0&&mag>.05?Math.abs(Math.sin(phase))*.055:Math.sin(t*.0016)*.007;player.body.rotation.z=mag>.05?Math.sin(phase)*.026:Math.sin(t*.001)*.008;}playerShadow.position.set(p.x,.016,p.z);
  npcs.forEach(n=>{n.npc.body.position.y=Math.sin(t*.0018+n.index*1.9)*.013;n.npc.head.rotation.y=Math.sin(t*.00085+n.index)*.14;n.npc.arms.forEach((a,k)=>a.rotation.x=Math.sin(t*.0012+n.index+k)*.04);n.token.visible=!state.done[state.world].includes(n.index);if(!software){n.token.rotation.y=t*.002;n.token.position.y=2.58+Math.sin(t*.004+n.index)*.12}});
  if(!software&&portalRing){portalRing.rotation.z=t*.0004;portalRing.material.emissive=portalRing.material.emissive||new T.Color(0x000000)} 
  if(mag>.05&&Math.abs(p.x)<1.4&&p.z<-17.2&&t>gateCooldown){gateCooldown=t+2500;if(completed(state.world)){gateAction()}else notice("اجمع المفاتيح قبل الدخول إلى البوابة")}
