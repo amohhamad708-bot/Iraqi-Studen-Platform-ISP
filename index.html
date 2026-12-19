@@ -9,6 +9,25 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+<style>
+/* Keep navigation inside the visible viewport on RTL tablets and iOS Safari. */
+html{overflow-x:hidden}
+#ispSideToggle{position:fixed;left:0;right:auto;top:50%;bottom:auto;transform:translateY(-50%);z-index:1001;display:flex;align-items:center;justify-content:center;min-width:48px;min-height:52px;background:#b5d0f3;color:#101e35;border:1px solid #789ac8;border-radius:0 12px 12px 0;padding:12px;cursor:pointer;font:inherit;font-size:22px;line-height:1;box-shadow:0 4px 24px #0005;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+#ispSideNav{position:fixed;left:0;right:auto;top:50%;bottom:auto;transform:translate(-110%,-50%);visibility:hidden;pointer-events:none;transition:transform .25s ease,visibility .25s;z-index:1002;width:min(260px,85vw);max-height:85vh;max-height:85dvh;overflow:auto;overscroll-behavior:contain;background:#101e35;border:1px solid #315787;border-radius:0 20px 20px 0;padding:20px;box-shadow:0 12px 50px #0008;color:#eef5ff}
+#ispSideNav.open{transform:translate(0,-50%);visibility:visible;pointer-events:auto}
+#ispSideNav a{display:block;padding:12px;border-radius:9px;color:#eef5ff;text-decoration:none;margin:4px 0;border:1px solid transparent}
+#ispSideNav a:hover,#ispSideNav a:focus-visible{background:#203b60;border-color:#5379ad}
+#ispSideClose{background:transparent;color:#b5d0f3;border:1px solid #5379ad;border-radius:8px;padding:5px 12px;min-width:44px;min-height:44px;cursor:pointer;font:inherit;touch-action:manipulation}
+@media (max-width:1100px), (hover:none) and (pointer:coarse){
+  #ispSideToggle,#ispSideNav{left:8px;left:max(8px,env(safe-area-inset-left));border-radius:12px}
+  #ispSideNav{border-radius:20px}
+  .topbar .nav-links{display:none;position:absolute;top:100%;right:0;left:0;background:#101925;padding:22px;flex-direction:column;gap:20px;border-bottom:1px solid var(--line)}
+  .topbar .nav-links.open{display:flex}
+  .topbar .nav-cta{margin-right:auto;margin-left:12px}
+  .topbar .menu-toggle{display:block;min-width:44px;min-height:44px;cursor:pointer;touch-action:manipulation}
+}
+@media(prefers-reduced-motion:reduce){#ispSideNav{transition:none}}
+</style>
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -22,6 +41,17 @@
     <a class="nav-cta" href="#subjects">ابدأ الدراسة <span>↗</span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">☰</button>
   </header>
+<button id="ispSideToggle" type="button" aria-label="فتح قائمة الأقسام" aria-controls="ispSideNav" aria-expanded="false" title="قائمة الأقسام">☰</button>
+<nav id="ispSideNav" aria-label="قائمة الأقسام" aria-hidden="true" inert><div style="display:flex;justify-content:space-between;align-items:center"><strong>أقسام المنصّة</strong><button id="ispSideClose" type="button" aria-label="إغلاق القائمة">×</button></div><a href="#home">الرئيسية</a><a href="#subjects">المواد الدراسية</a><a href="#assistant">اسأل المنصّة</a><a href="#achievements">الإنجازات والتحديات</a><a href="#about">عن المنصّة</a></nav>
+<script>
+(()=>{const t=document.getElementById('ispSideToggle'),n=document.getElementById('ispSideNav'),c=document.getElementById('ispSideClose');
+function set(open,focus=true){if(!open&&n.contains(document.activeElement)){if(focus)t.focus();else document.activeElement.blur()}n.classList.toggle('open',open);n.inert=!open;n.setAttribute('aria-hidden',String(!open));t.setAttribute('aria-expanded',String(open));if(focus)(open?c:t).focus()}
+t.addEventListener('click',()=>set(!n.classList.contains('open')));c.addEventListener('click',()=>set(false));
+n.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>set(false,false)));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&n.classList.contains('open'))set(false)});
+document.addEventListener('click',e=>{if(n.classList.contains('open')&&!n.contains(e.target)&&!t.contains(e.target))set(false,false)});
+})();
+</script>
 
   <main id="home">
     <section class="hero wrap">
@@ -102,17 +132,6 @@
     <small class="dialog-hint">الكتب المتوفرة متاحة لجميع الطلاب، وتُضاف من إدارة المنصّة فقط.</small>
   </dialog>
   <script src="app.js?v=2"></script>
-<style>
-#ispSideToggle{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:1001;background:#b5d0f3;color:#101e35;border:1px solid #789ac8;border-radius:0 12px 12px 0;padding:16px 10px;cursor:pointer;font:inherit;box-shadow:0 4px 24px #0005}
-#ispSideNav{position:fixed;left:0;top:50%;transform:translate(-105%,-50%);visibility:hidden;transition:transform .25s ease,visibility .25s;z-index:1002;width:min(260px,85vw);max-height:85vh;overflow:auto;background:#101e35;border:1px solid #315787;border-radius:0 20px 20px 0;padding:20px;box-shadow:0 12px 50px #0008;color:#eef5ff}
-#ispSideNav.open{transform:translate(0,-50%);visibility:visible}
-#ispSideNav a{display:block;padding:12px;border-radius:9px;color:#eef5ff;text-decoration:none;margin:4px 0;border:1px solid transparent}
-#ispSideNav a:hover,#ispSideNav a:focus-visible{background:#203b60;border-color:#5379ad}
-#ispSideClose{background:transparent;color:#b5d0f3;border:1px solid #5379ad;border-radius:8px;padding:5px 12px;cursor:pointer;font:inherit}
-@media(prefers-reduced-motion:reduce){#ispSideNav{transition:none}}
-</style>
-<button id="ispSideToggle" type="button" aria-label="فتح قائمة الأقسام" aria-controls="ispSideNav" aria-expanded="false">☰</button>
-<nav id="ispSideNav" aria-label="قائمة الأقسام" inert><div style="display:flex;justify-content:space-between;align-items:center"><strong>أقسام المنصّة</strong><button id="ispSideClose" type="button" aria-label="إغلاق القائمة">×</button></div><a href="#home">الرئيسية</a><a href="#subjects">المواد الدراسية</a><a href="#assistant">اسأل المنصّة</a><a href="#achievements">الإنجازات والتحديات</a><a href="#about">عن المنصّة</a></nav>
-<script>(()=>{const t=document.getElementById('ispSideToggle'),n=document.getElementById('ispSideNav'),c=document.getElementById('ispSideClose');function set(open,focus=true){n.classList.toggle('open',open);n.inert=!open;t.setAttribute('aria-expanded',String(open));if(focus)(open?c:t).focus()}t.addEventListener('click',()=>set(!n.classList.contains('open')));c.addEventListener('click',()=>set(false));n.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>set(false,false)));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&n.classList.contains('open'))set(false)});document.addEventListener('pointerdown',e=>{if(n.classList.contains('open')&&!n.contains(e.target)&&!t.contains(e.target))set(false,false)})})();</script>
+
 </body>
 </html>
