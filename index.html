@@ -52,11 +52,11 @@
 
     <section class="section wrap" id="subjects">
       <div class="section-heading">
-        <div><div class="eyebrow">مكتبة الصف الثاني المتوسط</div><h2>اختر مادتك <em>وانطلق.</em></h2><p>افتح المادة وارفع كتاب الـPDF الخاص بك أو حمّله متى احتجت إليه.</p></div>
+        <div><div class="eyebrow">مكتبة الصف الثاني المتوسط</div><h2>اختر مادتك <em>وانطلق.</em></h2><p>افتح المادة واقرأ كتاب الـPDF أو حمّله متى احتجت إليه.</p></div>
         <div class="search-box"><span>⌕</span><input id="subjectSearch" type="search" placeholder="ابحث عن مادة..." aria-label="ابحث عن مادة"></div>
       </div>
       <div class="subject-grid" id="subjectGrid"></div>
-      <p class="library-note"><span>ⓘ</span> الكتب الرسمية غير مرفقة تلقائياً. أضف ملفات PDF التي تملكها أو المصرّح لك باستخدامها من خلال زر «إضافة كتاب» داخل بطاقة المادة.</p>
+      <p class="library-note"><span>ⓘ</span> تُضاف الكتب تدريجياً من إدارة المنصّة. يمكنك قراءة الكتب المتوفرة أو تحميلها مجاناً.</p>
     </section>
 
     <section class="assistant-section" id="assistant">
@@ -97,10 +97,9 @@
     <button class="dialog-close" id="dialogClose" aria-label="إغلاق">×</button>
     <div class="dialog-icon" id="dialogIcon">📘</div><div class="eyebrow">مكتبة المادة</div><h3 id="dialogTitle">المادة</h3><p id="dialogDescription"></p>
     <div class="file-status" id="fileStatus">لم تتم إضافة كتاب لهذه المادة بعد.</div>
-    <div class="dialog-actions"><label class="btn btn-primary upload-label" style="display:none"
->＋ إضافة كتاب PDF<input type="file" id="pdfInput" accept="application/pdf"></label><a class="btn btn-ghost disabled" id="downloadBook" href="#" download>تحميل الكتاب ↓</a></div>
-    <small class="dialog-hint">يُحفظ الملف على هذا المتصفح والجهاز فقط. لإتاحة الكتب لجميع الزوار، تحتاج إلى تخزين سحابي أو لوحة إدارة على الخادم.</small>
+    <div class="dialog-actions"><a class="btn btn-primary disabled" id="readBook" target="_blank" rel="noopener" aria-disabled="true" tabindex="-1">قراءة الكتاب ↗</a><a class="btn btn-ghost disabled" id="downloadBook" download aria-disabled="true" tabindex="-1">تحميل الكتاب ↓</a></div>
+    <small class="dialog-hint">الكتب المتوفرة متاحة لجميع الطلاب، وتُضاف من إدارة المنصّة فقط.</small>
   </dialog>
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
