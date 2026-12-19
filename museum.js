@@ -20,8 +20,41 @@ document.addEventListener("fullscreenchange",()=>{$("full").textContent=document
 function fallback(){ $("loading").hidden=false;$("loading").textContent="تعذّر تشغيل العرض ثلاثي الأبعاد. تأكد من اتصال الإنترنت ودعم WebGL، أو اختر إحدى القطع من القائمة أدناه لقراءة معلوماتها."; $("controls").hidden=true;$("full").hidden=true;$("loading").style.pointerEvents="none";$("stage").style.height="200px";}
 const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error("timeout")),16000));
 Promise.race([import("https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js"),timeout]).then(init).catch(e=>{console.warn("Museum:",e);fallback()});
+
+// Canvas compatibility renderer: shares the same Three.js scene and camera when WebGL is unavailable.
+function canvasRenderer(T){
+ const domElement=document.createElement("canvas"),ctx=domElement.getContext("2d",{alpha:false});
+ if(!ctx)throw new Error("Canvas unavailable");
+ let width=1,height=1,ratio=1,signature="",exposure=1;
+ const near=.08,temp=new T.Vector3(),view=new T.Matrix4(),white=new T.Color(0xffffff);
+ const api={domElement,setPixelRatio(v){ratio=Math.min(v,1.1)},setSize(w,h){width=w;height=h;domElement.width=Math.max(1,Math.round(w*ratio));domElement.height=Math.max(1,Math.round(h*ratio));signature=""},render(scene,camera){
+ scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);view.copy(camera.matrixWorldInverse);
+ let state=[camera.position.x,camera.position.z,camera.rotation.x,camera.rotation.y,camera.fov,width,height];scene.children.forEach(o=>{if(o.isGroup)state.push(o.rotation.y)});const key=state.map(v=>Math.round(v*1000)).join(",");if(signature===key)return;signature=key;
+ const focal=height/(2*Math.tan(camera.fov*Math.PI/360)),cx=width/2,cy=height/2,faces=[],shell=[];
+ const project=p=>[cx+p.x*focal/p.z,cy-p.y*focal/p.z];
+ function clip(poly){const out=[];let a=poly[poly.length-1];for(const b of poly){const ai=a.z>=near,bi=b.z>=near;if(ai!==bi){const t=(near-a.z)/(b.z-a.z);out.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:near})}if(bi)out.push(b);a=b}return out}
+ scene.traverse(o=>{
+ if(o.isSprite){temp.setFromMatrixPosition(o.matrixWorld).applyMatrix4(view);const z=-temp.z;if(z<near)return;const image=o.material.map?.image;if(!image)return;const x=cx+temp.x*focal/z,y=cy-temp.y*focal/z,w=o.scale.x*focal/z,h=o.scale.y*focal/z;if(x+w/2<0||x-w/2>width||y+h/2<0||y-h/2>height)return;faces.push({depth:z,image,x:x-w/2,y:y-h/2,w,h});return}
+ if(!o.isMesh||!o.visible)return;const g=o.geometry,attr=g.attributes.position;if(!attr)return;const m=new T.Matrix4().multiplyMatrices(view,o.matrixWorld),v=[],p=g.parameters||{};
+ for(let k=0;k<attr.count;k++){temp.fromBufferAttribute(attr,k).applyMatrix4(m);v.push({x:temp.x,y:temp.y,z:-temp.z})}
+ const idx=g.index, count=idx?idx.count:attr.count;const base=o.material.color||white,large=o.parent===scene&&g.type==="BoxGeometry"&&(p.width>=14||p.depth>=27||p.height>=6);const list=large?shell:faces;
+ for(let k=0;k<count;k+=3){const a=v[idx?idx.getX(k):k],b=v[idx?idx.getX(k+1):k+1],c=v[idx?idx.getX(k+2):k+2];if(!a||!b||!c||Math.max(a.z,b.z,c.z)<near)continue;
+ const ux=b.x-a.x,uy=b.y-a.y,uz=b.z-a.z,vx=c.x-a.x,vy=c.y-a.y,vz=c.z-a.z,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+ if(nx*a.x+ny*a.y+nz*a.z<=0)continue;
+ const poly=clip([a,b,c]);if(poly.length<3)continue;const points=poly.map(project);if(points.every(p=>p[0]<0)||points.every(p=>p[0]>width)||points.every(p=>p[1]<0)||points.every(p=>p[1]>height))continue;
+ const n=Math.hypot(nx,ny,nz)||1,shade=.65+.35*Math.abs((nx*.27+ny*.83+nz*.43)/n),depth=poly.reduce((s,p)=>s+p.z,0)/poly.length;
+ const color=base.clone().multiplyScalar(shade).getStyle();list.push({depth,points,color,large});
+ }
+ });
+ ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle="#142236";ctx.fillRect(0,0,width,height);
+ function draw(f){if(f.image){ctx.drawImage(f.image,f.x,f.y,f.w,f.h);return}ctx.beginPath();f.points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle=f.color;ctx.strokeStyle=f.color;ctx.lineWidth=.6;ctx.fill();ctx.stroke()}
+ shell.sort((a,b)=>b.depth-a.depth).forEach(draw);faces.sort((a,b)=>b.depth-a.depth).forEach(draw);
+ }};
+ return api;
+}
+
 function init(T){
-const renderer=new T.WebGLRenderer({antialias:true, powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;stage.prepend(renderer.domElement);
+let renderer;try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance"})}catch(e){renderer=canvasRenderer(T);console.info("Museum: Canvas compatibility mode")}renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;stage.prepend(renderer.domElement);
 const canvas=renderer.domElement;canvas.tabIndex=0;canvas.setAttribute("aria-label","مشهد المتحف ثلاثي الأبعاد");canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();fallback()});
 const scene=new T.Scene();scene.background=new T.Color(0x142236);scene.fog=new T.Fog(0x142236,20,46);
 const camera=new T.PerspectiveCamera(65,1,.06,60);camera.rotation.order="YXZ";
@@ -35,7 +68,7 @@ function cyl(r1,r2,h,m,x,y,z,p,n=20){return mesh(new T.CylinderGeometry(r1,r2,h,
 function ring(r,t,m,x,y,z,p){return mesh(new T.TorusGeometry(r,t,8,40),m,x,y,z,p)}
 function rod(a,b,r,m,p){const from=new T.Vector3(...a),to=new T.Vector3(...b),v=cyl(r,r,from.distanceTo(to),m,0,0,0,p,10);v.position.copy(from).add(to).multiplyScalar(.5);v.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),to.sub(from).normalize());return v}
 function tileTexture(){const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");x.fillStyle="#b0a18d";x.fillRect(0,0,256,256);let seed=27;const rand=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);for(let i=0;i<80;i++){x.strokeStyle="rgba(255,255,245,"+(rand()*.13)+")";x.beginPath();let a=rand()*256,b=rand()*256;x.moveTo(a,b);x.bezierCurveTo(a+40,b-30,a+60,b+50,a+110,b+5);x.stroke()}x.strokeStyle="#695d51";x.lineWidth=3;x.strokeRect(0,0,256,256);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(8,14);return tx}
-const floor=mat(0xffffff,.48);floor.map=tileTexture();box(16,.18,28,floor,0,-.10,0);box(16,.25,28,dark,0,5.9,0);
+const floor=mat(0xc9b7a2,.48);floor.map=tileTexture();box(16,.18,28,floor,0,-.10,0);box(16,.25,28,dark,0,5.9,0);
 for(const sign of [-1,1]){box(.35,6,28,dark,sign*8,3,0);box(.44,.12,28,gold,sign*7.8,.35,0);box(.44,.13,28,gold,sign*7.8,4.65,0);box(.36,3.3,28,mat(0x233952),sign*7.79,2.5,0);box(.16,.08,27,border,sign*3.15,.03,0);for(let z=-12;z<=12;z+=7){box(.65,5.6,.65,cream,sign*7.25,2.8,z);box(.85,.22,.85,gold,sign*7.25,5.3,z);box(.85,.2,.85,border,sign*7.25,.13,z)}}
 for(const z of [-14,14]){box(16,6,.35,dark,0,3,z);box(16,.12,.4,gold,0,4.65,z)}
 for(let z=-10;z<=11;z+=7){box(15,.24,.45,border,0,5.65,z);const l=new T.PointLight(0xffce86,24,12,2);l.position.set(0,4.7,z);scene.add(l);const chandelier=ring(.65,.055,gold,0,4.95,z,scene);chandelier.rotation.x=Math.PI/2;for(let k=0;k<8;k++){const a=k*Math.PI/4;sphere(.08,.13,.08,new T.MeshBasicMaterial({color:0xffdfaa}),Math.cos(a)*.65,4.95,z+Math.sin(a)*.65,scene)}rod([0,5.8,z],[0,4.95,z],.035,gold,scene)}
