@@ -61,19 +61,19 @@ function canvasRenderer(T){
  if(nx*a.x+ny*a.y+nz*a.z<=0)continue;
  const poly=clip([a,b,c]);if(poly.length<3)continue;const points=poly.map(project);if(points.every(p=>p[0]<0)||points.every(p=>p[0]>width)||points.every(p=>p[1]<0)||points.every(p=>p[1]>height))continue;
  const n=Math.hypot(nx,ny,nz)||1,shade=.65+.35*Math.abs((nx*.27+ny*.83+nz*.43)/n),depth=poly.reduce((s,p)=>s+p.z,0)/poly.length;
- const bucket=Math.floor(shade*7);const colorKey=base.getHex()+":"+bucket;let color=palette.get(colorKey);if(!color){color=base.clone().multiplyScalar(bucket/7).getStyle();palette.set(colorKey,color)}list.push({depth,points,color,large});
+ const bucket=Math.floor(shade*7);const colorKey=base.getHex()+":"+bucket;let color=palette.get(colorKey);if(!color){color=base.clone().multiplyScalar(bucket/7).getStyle();palette.set(colorKey,color)}list.push({depth,points,color,large,order:o.userData.background||0,opacity:o.material.transparent?o.material.opacity:1});
  }
  });
  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle=scene.background?.getStyle?.()||"#142236";ctx.fillRect(0,0,width,height);
- function draw(f){if(f.image){ctx.drawImage(f.image,f.x,f.y,f.w,f.h);return}ctx.beginPath();f.points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle=f.color;ctx.strokeStyle=f.color;ctx.lineWidth=.6;ctx.fill();ctx.stroke()}
- shell.sort((a,b)=>b.depth-a.depth).forEach(draw);faces.sort((a,b)=>b.depth-a.depth).forEach(draw);
+ function draw(f){if(f.image){ctx.globalAlpha=1;ctx.drawImage(f.image,f.x,f.y,f.w,f.h);return}ctx.globalAlpha=f.opacity??1;ctx.beginPath();f.points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=f.color;ctx.fill()}
+ shell.sort((a,b)=>a.order-b.order||b.depth-a.depth).forEach(draw);faces.sort((a,b)=>b.depth-a.depth).forEach(draw);ctx.globalAlpha=1;
  }};
  return api;
 }
 
 function init(T){
 let renderer,software=false;try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance"})}catch{renderer=canvasRenderer(T);software=true}
-renderer.setPixelRatio(Math.min(devicePixelRatio,software?1:1.65));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.14;if(!software){renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap}
+renderer.setPixelRatio(Math.min(devicePixelRatio,software?.85:1.65));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.14;if(!software){renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap}
 const canvas=renderer.domElement;canvas.className="scene";canvas.tabIndex=0;canvas.setAttribute("aria-label","عالم اللعبة ثلاثي الأبعاد");game.prepend(canvas);
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(61,1,.08,105);scene.add(new T.HemisphereLight(0xe5efff,0x645542,2.15));
 const sun=new T.DirectionalLight(0xffe2b8,2.9);sun.position.set(-12,22,14);sun.castShadow=!software;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-22;sun.shadow.camera.right=22;sun.shadow.camera.top=25;sun.shadow.camera.bottom=-25;sun.shadow.normalBias=.025;scene.add(sun);
@@ -124,12 +124,12 @@ function buildArtifact(world,i,x,z,p){const g=group(p,x,0,z);box(2.9,.44,2.55,da
 }
 function arch(p,x,z,w,h,m){const g=group(p,x,0,z);for(const s of [-1,1]){box(.65,h-1,.8,m,s*w/2,(h-1)/2,0,g);box(.87,.23,1,gold,s*w/2,.12,0,g);box(.92,.25,1,gold,s*w/2,h-1,0,g)}for(let k=0;k<=16;k++){const a=k*Math.PI/16;const v=box(.43,.54,.80,m,Math.cos(a)*w/2,h-1+Math.sin(a)*w/2,0,g);v.rotation.z=a-Math.PI/2}return g}
 function buildLevel(wi){if(levelRoot)scene.remove(levelRoot);levelRoot=new T.Group();scene.add(levelRoot);const w=worlds[wi];scene.background=new T.Color(w.sky);scene.fog=new T.Fog(w.sky,33,86);obstacles=[];npcs=[];
- const floor=mat(w.ground,.88);if(!software)floor.map=floorTexture;const f=box(36,.26,48,floor,0,-.14,0,levelRoot);f.userData.background=true;
+ const floor=mat(w.ground,.88);if(!software)floor.map=floorTexture;const f=box(36,.26,48,floor,0,-.14,0,levelRoot);f.userData.background=1;
  const wall=mat(w.wall),accent=mat(w.accent,.6,.10),walk=mat(wi===0?0xd2bda5:wi===1?0xe7cba0:0xe7ebdf);
  // Central processional route, side courtyards and masonry borders.
- box(4.5,.025,42,walk,0,.012,0,levelRoot).userData.background=true;
- for(const s of [-1,1]){box(.18,.15,42,gold,s*2.4,.065,0,levelRoot);box(.60,2.7,43,wall,s*15.7,1.35,0,levelRoot).userData.background=true;box(.78,.22,43,accent,s*15.7,2.84,0,levelRoot);for(let z=-18;z<=19;z+=6.2){box(.91,3.4,.92,cream,s*14.95,1.7,z,levelRoot);box(1.12,.23,1.12,gold,s*14.95,3.48,z,levelRoot)}}
- for(const z of [-21.3,21.3]){box(32,2.8,.7,wall,0,1.4,z,levelRoot).userData.background=true;box(32,.22,.9,accent,0,2.9,z,levelRoot)}
+ box(4.5,.025,42,walk,0,.012,0,levelRoot).userData.background=2;
+ for(const s of [-1,1]){box(.18,.15,42,gold,s*2.4,.065,0,levelRoot);box(.60,2.7,43,wall,s*15.7,1.35,0,levelRoot).userData.background=3;box(.78,.22,43,accent,s*15.7,2.84,0,levelRoot);for(let z=-18;z<=19;z+=6.2){box(.91,3.4,.92,cream,s*14.95,1.7,z,levelRoot);box(1.12,.23,1.12,gold,s*14.95,3.48,z,levelRoot)}}
+ for(const z of [-21.3,21.3]){box(32,2.8,.7,wall,0,1.4,z,levelRoot).userData.background=3;box(32,.22,.9,accent,0,2.9,z,levelRoot)}
  if(wi===0){
  // Babylon-inspired glazed-brick city blocks, patterned towers and gardens.
  for(const s of [-1,1]){for(const z of [-13,0,13]){box(3.8,4.6,3.5,blue,s*12,2.3,z,levelRoot);box(4.1,.23,3.8,gold,s*12,4.6,z,levelRoot);for(let k=0;k<4;k++)box(.58,.46,.58,blue,s*12-1.4+k*.87,4.9,z+1.45,levelRoot);for(let k=0;k<4;k++)box(3.84,.055,.04,gold,s*12,1.1+k*.9,z+1.77,levelRoot);obstacle(s*12,z,2.0,1.8)}palm(levelRoot,s*10,17);pot(levelRoot,s*10,-17);ziggurat(levelRoot,s*10.7,-26,2)}
@@ -178,18 +178,18 @@ function valid(x,z){return Math.abs(x)<14.4&&z>-19.5&&z<19.4&&!obstacles.some(([
 function setCamera(snap=false){const p=player.root.position,dist=5.8;const x=T.MathUtils.clamp(p.x+Math.sin(yaw)*dist,-14.7,14.7),z=T.MathUtils.clamp(p.z+Math.cos(yaw)*dist,-20.3,20.3);const goal=new T.Vector3(x,Math.max(2.5,elevation)+p.y,z);if(snap)camera.position.copy(goal);else camera.position.lerp(goal,software?.65:.19);camera.lookAt(p.x,p.y+1.2,p.z);camera.updateMatrixWorld()}
 worldSwitch=w=>{buildLevel(w);player.root.position.z=13.8;vertical=0;phase=0;yaw=0;elevation=3.8;setCamera(true);currentTarget=null;gateCooldown=performance.now()+1800;moveReset();syncHUD();minimap();renderer.render(scene,camera)};
 worldSwitch(state.world);ready=true;$("start").disabled=false;$("start").textContent=xp()?"متابعة المغامرة · "+xp()+" XP":"ابدأ المغامرة";
-let lastStatus=0;
-function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-last)/1000,.25);last=t;if(document.hidden)return;
+let lastStatus=0,drawSignature="";
+function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-last)/1000,.65);last=t;if(document.hidden)return;
  if(!paused&&started){const mx=stickX+(keys.has("d")?1:0)-(keys.has("a")?1:0),my=stickY+(keys.has("s")?1:0)-(keys.has("w")?1:0),mag=Math.min(1,Math.hypot(mx,my)),norm=Math.max(1,Math.hypot(mx,my));const run=sprinting||keys.has("shift"),speed=run?6.7:4.0,dx=(Math.cos(yaw)*mx+Math.sin(yaw)*my)/norm,dz=(-Math.sin(yaw)*mx+Math.cos(yaw)*my)/norm,p=player.root.position;
  if(mag>.05){player.root.rotation.y=Math.atan2(dx,dz);const steps=Math.max(1,Math.ceil(dt/.045));for(let i=0;i<steps;i++){const sx=dx*speed*dt/steps,sz=dz*speed*dt/steps;if(valid(p.x+sx,p.z))p.x+=sx;if(valid(p.x,p.z+sz))p.z+=sz}phase+=dt*(run?13:9);if(t-lastFoot> (run?240:390)&&p.y<.05){tone(115,.06,"triangle",.025);lastFoot=t}}
- if(jumpRequested&&p.y<=.01){vertical=6.0;tone(260,.12,"triangle",.035)}jumpRequested=false;if(p.y>0||vertical>0){vertical-=15*dt;p.y+=vertical*dt;if(p.y<0){p.y=0;vertical=0}}
+ if(jumpRequested&&p.y<=.01){vertical=6.0;tone(260,.12,"triangle",.035)}jumpRequested=false;if(p.y>0||vertical>0){const count=Math.max(1,Math.ceil(dt/.025)),step=dt/count;for(let k=0;k<count;k++){vertical-=15*step;p.y+=vertical*step;if(p.y<0){p.y=0;vertical=0;break}}}
  player.legs.forEach((l,i)=>l.rotation.x=p.y>.03?(i===0?-.28:.28):Math.sin(phase+i*Math.PI)*(mag>.05?.56:0));player.arms.forEach((a,i)=>a.rotation.x=Math.sin(phase+(1-i)*Math.PI)*(mag>.05?.40:0));player.body.position.y=p.y===0&&mag>.05?Math.abs(Math.sin(phase))*.055:0;playerShadow.position.set(p.x,.016,p.z);
  npcs.forEach(n=>{n.token.visible=!state.done[state.world].includes(n.index);if(!software){n.token.rotation.y=t*.002;n.token.position.y=2.58+Math.sin(t*.004+n.index)*.12}});
  if(!software&&portalRing){portalRing.rotation.z=t*.0004;portalRing.material.emissive=portalRing.material.emissive||new T.Color(0x000000)} 
  if(Math.abs(p.x)<1.4&&p.z<-17.2&&t>gateCooldown){gateCooldown=t+2500;if(completed(state.world)){gateAction()}else notice("اجمع المفاتيح قبل الدخول إلى البوابة")}
  setCamera();if(t-lastStatus>100){nearTarget();lastStatus=t}if(t-mapLast>95){minimap();mapLast=t}}
  // Keep the fallback responsive: fewer software draws while modal overlays are open.
- if(t-lastDraw>(software?(paused?600:65):(paused?180:0))){renderer.render(scene,camera);lastDraw=t}
+ if(t-lastDraw>(software?(paused?600:65):(paused?180:0))){const p=player.root.position,sig=[state.world,xp(),p.x,p.y,p.z,player.root.rotation.y,camera.position.x,camera.position.y,camera.position.z,camera.rotation.y,game.clientWidth,game.clientHeight].map(v=>Math.round(v*1000)).join(",");if(!software||sig!==drawSignature){renderer.render(scene,camera);drawSignature=sig}lastDraw=t}
 }
 requestAnimationFrame(frame);
 }
