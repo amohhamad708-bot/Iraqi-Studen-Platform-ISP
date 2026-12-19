@@ -14,9 +14,12 @@ const subjects = [
   {id:"art",name:"الفنية",icon:"🎨",desc:"خيال وإبداع وألوان",detail:"لا يوجد كتاب لهذه المادة في مكتبتنا. الفن مساحة للتعبير عن أفكارك؛ جرّب الرسم والتلوين والتصميم، ولا تخف من التجربة والخطأ. كل عمل فني يبدأ بفكرة صغيرة.",noBook:true}
 ];
 const grid=document.getElementById("subjectGrid"), dialog=document.getElementById("bookDialog");
-const pdfInput=document.getElementById("pdfInput"), download=document.getElementById("downloadBook");
-let activeSubject=null, objectUrls={};
-const savedFiles=()=>{try{return JSON.parse(localStorage.getItem("ispBooks")||"{}")}catch{return {}}};
+const download=document.getElementById("downloadBook"), read=document.getElementById("readBook");
+// Public books are maintained by the repository owner, never uploaded by visitors.
+const books = {
+  islamic: "كتاب الطالب لمادة القرآن الكريم والتربية الإسلامية للصف الثاني المتوسط.pdf"
+};
+let activeSubject=null;
 function renderSubjects(filter=""){
   grid.innerHTML="";
   subjects.filter(s=>(s.name+" "+s.desc).includes(filter.trim())).forEach((s,i)=>{
@@ -29,20 +32,26 @@ function renderSubjects(filter=""){
 function openSubject(s){
   activeSubject=s;document.getElementById("dialogIcon").textContent=s.icon;document.getElementById("dialogTitle").textContent=s.name;
   document.getElementById("dialogDescription").textContent=s.detail;
-  pdfInput.value="";refreshFile();dialog.showModal();
+  refreshFile();dialog.showModal();
 }
 function refreshFile(){
-  const f=savedFiles()[activeSubject.id],status=document.getElementById("fileStatus");
-  if(f){status.textContent=`الكتاب المضاف: ${f.name} — ${formatSize(f.size)}`;download.classList.remove("disabled");download.href=`/api/books/${activeSubject.id}`;download.removeAttribute("href");download.onclick=(e)=>{e.preventDefault();const current=savedFiles()[activeSubject.id];if(current?.data){const a=document.createElement("a");a.href=current.data;a.download=current.name;a.click()}else alert("الملف غير متاح محلياً. أعد رفعه على هذا الجهاز.")};}
-  else{status.textContent=activeSubject.noBook?"هذه المادة لا تحتوي على كتاب. استمتع بالنشاط والإبداع!":"لم تتم إضافة كتاب لهذه المادة بعد.";download.classList.add("disabled");download.onclick=null;}
+  const file=activeSubject.noBook ? null : books[activeSubject.id];
+  const status=document.getElementById("fileStatus");
+  for(const link of [read,download].filter(Boolean)){
+    if(file){
+      link.href="./"+file.split("/").map(encodeURIComponent).join("/");
+      link.classList.remove("disabled");
+      link.removeAttribute("aria-disabled");
+      link.removeAttribute("tabindex");
+    }else{
+      link.removeAttribute("href");
+      link.classList.add("disabled");
+      link.setAttribute("aria-disabled","true");
+      link.setAttribute("tabindex","-1");
+    }
+  }
+  status.textContent=file?"الكتاب متوفر للقراءة والتحميل (PDF).":activeSubject.noBook?"هذه المادة لا تحتوي على كتاب. استمتع بالنشاط والإبداع!":"لم تتم إضافة كتاب لهذه المادة بعد.";
 }
-function formatSize(n){return n<1024*1024?Math.round(n/1024)+" KB":(n/1024/1024).toFixed(1)+" MB"}
-pdfInput.addEventListener("change",async()=>{
-  const file=pdfInput.files[0];if(!file||!activeSubject)return;
-  if(file.type!=="application/pdf"){alert("الرجاء اختيار ملف PDF فقط.");return}
-  if(file.size>8*1024*1024){alert("حجم الملف أكبر من 8 ميغابايت. اختر ملفاً أصغر.");return}
-  const reader=new FileReader();reader.onload=()=>{const all=savedFiles();all[activeSubject.id]={name:file.name,size:file.size,data:reader.result};try{localStorage.setItem("ispBooks",JSON.stringify(all));refreshFile()}catch{alert("مساحة التخزين في المتصفح غير كافية. جرّب ملف PDF أصغر.")}};reader.readAsDataURL(file);
-});
 document.getElementById("dialogClose").addEventListener("click",()=>dialog.close());
 dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close()});
 document.getElementById("subjectSearch").addEventListener("input",e=>renderSubjects(e.target.value));
