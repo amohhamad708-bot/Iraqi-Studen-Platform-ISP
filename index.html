@@ -9,6 +9,97 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+<script id="ispThemeBoot">(()=>{const key='ispAppearanceV1',valid=['dark','light','amoled','system'],media=window.matchMedia('(prefers-color-scheme: dark)');let preference='dark';try{const saved=localStorage.getItem(key);if(valid.includes(saved))preference=saved}catch(e){}function apply(){const actual=preference==='system'?(media.matches?'dark':'light'):preference;document.documentElement.dataset.ispTheme=actual;document.documentElement.dataset.ispPreference=preference;document.querySelector('meta[name="theme-color"]').content={dark:'#0b1019',light:'#f2f6fc',amoled:'#000000'}[actual];return actual}apply();window.ispAppearance={get:()=>preference,apply,set(value){if(!valid.includes(value))return;preference=value;try{localStorage.setItem(key,value)}catch(e){}apply()}};const change=()=>{if(preference==='system')apply()};if(media.addEventListener)media.addEventListener('change',change);else if(media.addListener)media.addListener(change)})();</script>
+<style id="ispAppearanceCss">
+
+/* ISP appearance — only the two new palettes override the original design. */
+html{color-scheme:dark}
+html[data-isp-theme="light"]{
+ color-scheme:light;--bg:#f2f6fc;--panel:#ffffff;--panel2:#e8f1fd;--line:#cedded;--muted:#52657c;--text:#172a43;--blue:#235d9e;--blue2:#315f92;--gold:#895c18;
+ --isp-surface:#fff;--isp-surface2:#e9f2fe;--isp-inset:#f3f7fd;--isp-border:#bdcfe5;--isp-accent:#245d9e;--isp-strong:#172a43;--isp-soft:#52657c;--isp-primary:#245d9e;--isp-on-primary:#fff;--isp-active:#d3e5fb;--isp-active-border:#739dcb;--isp-shadow:0 9px 26px #244a7c12;--isp-top:rgba(242,246,252,.96);--isp-note:#1b7254;--isp-success:#e3f3eb;--isp-error:#a14e1b;--isp-book-a:#dbe9fb;--isp-book-b:#a9c7ec;
+}
+html[data-isp-theme="amoled"]{
+ color-scheme:dark;--bg:#000;--panel:#080c12;--panel2:#101722;--line:#26364a;--muted:#a8b8ce;--text:#eaf2ff;--blue:#8fbcff;--blue2:#86a9da;--gold:#e0bd80;
+ --isp-surface:#080b10;--isp-surface2:#101722;--isp-inset:#000;--isp-border:#25374b;--isp-accent:#9dc8ff;--isp-strong:#eff6ff;--isp-soft:#a8b8ce;--isp-primary:#a5caff;--isp-on-primary:#081425;--isp-active:#122b49;--isp-active-border:#588fca;--isp-shadow:0 10px 28px #0008;--isp-top:rgba(0,0,0,.95);--isp-note:#a9e6c9;--isp-success:#0b2119;--isp-error:#f5c29d;--isp-book-a:#162c47;--isp-book-b:#03060a;
+}
+.isp-theme-picker{--picker-bg:#15253a;--picker-text:#eaf3ff;--picker-border:#395777;--picker-selected:#294a70;position:relative;flex:0 0 auto;z-index:12;color:var(--picker-text)}
+html[data-isp-theme="light"] .isp-theme-picker,html[data-isp-theme="amoled"] .isp-theme-picker{--picker-bg:var(--isp-surface);--picker-text:var(--isp-strong);--picker-border:var(--isp-border);--picker-selected:var(--isp-active)}
+.isp-theme-picker summary{list-style:none;display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--picker-border);border-radius:12px;background:var(--picker-bg);cursor:pointer;line-height:1;font-size:20px;color:var(--picker-text)}
+.isp-theme-picker summary::-webkit-details-marker{display:none}
+.isp-theme-picker summary:hover,.isp-theme-picker summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.isp-theme-picker[open] summary{background:var(--picker-selected)}
+.isp-theme-menu{position:absolute;inset-inline-end:0;top:calc(100% + 10px);width:220px;max-width:calc(100vw - 28px);padding:7px;border:1px solid var(--picker-border);border-radius:16px;background:var(--picker-bg);box-shadow:0 18px 40px #0004;z-index:13}
+.isp-theme-menu button{width:100%;display:flex;align-items:center;gap:9px;text-align:right;padding:11px 10px;min-height:44px;font:600 13px "IBM Plex Sans Arabic",sans-serif;color:var(--picker-text);background:none;border:1px solid transparent;border-radius:9px;cursor:pointer}
+.isp-theme-menu button:hover,.isp-theme-menu button:focus-visible,.isp-theme-menu button[aria-pressed=true]{background:var(--picker-selected);border-color:var(--picker-border)}
+.isp-theme-menu button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.isp-theme-menu .isp-theme-dot{width:19px;height:19px;border:1px solid #7995b7;border-radius:50%;flex:none}
+.isp-theme-menu button[aria-pressed=true]::after{content:"✓";margin-inline-start:auto;color:var(--blue)}
+.topbar{gap:10px}.topbar>.nav-links{min-width:0}.topbar>.nav-cta{white-space:nowrap}
+@media(max-width:650px){.topbar{gap:8px}.isp-theme-picker summary{width:37px;height:37px}.topbar>.nav-cta{margin-left:0}.topbar>.menu-toggle{flex-shrink:0}}
+@media(max-width:420px){.topbar>.nav-cta{display:none}.isp-theme-picker{margin-inline-start:auto}}
+@media(prefers-reduced-motion:no-preference){body,.topbar,.subject-card,.assistant-section,.chat-panel,.book-dialog,footer,.isp3d,.isp3d-info,.ispExtra,#planner .pl-shell,#planner .pl-slot,#lab .lab-panel,#drawing .draw-card,#ispSideNav{transition:background-color .2s,color .2s,border-color .2s}}
+
+html[data-isp-theme]:not([data-isp-theme="dark"]) body{background:var(--bg);color:var(--text)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .topbar{background:var(--isp-top);border-color:var(--isp-border)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .nav-links,html[data-isp-theme]:not([data-isp-theme="dark"]) .brand small,html[data-isp-theme]:not([data-isp-theme="dark"]) .hero-lead,html[data-isp-theme]:not([data-isp-theme="dark"]) .section-heading p,html[data-isp-theme]:not([data-isp-theme="dark"]) .assistant-intro p,html[data-isp-theme]:not([data-isp-theme="dark"]) .hero-meta,html[data-isp-theme]:not([data-isp-theme="dark"]) .stats span,html[data-isp-theme]:not([data-isp-theme="dark"]) .library-note,html[data-isp-theme]:not([data-isp-theme="dark"]) .footer-main p,html[data-isp-theme]:not([data-isp-theme="dark"]) .footer-bottom,html[data-isp-theme]:not([data-isp-theme="dark"]) .quote-section span,html[data-isp-theme]:not([data-isp-theme="dark"]) .chat-head small,html[data-isp-theme]:not([data-isp-theme="dark"]) .chat-foot,html[data-isp-theme]:not([data-isp-theme="dark"]) .dialog-hint,html[data-isp-theme]:not([data-isp-theme="dark"]) .book-dialog p{color:var(--isp-soft)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .nav-links a:hover,html[data-isp-theme]:not([data-isp-theme="dark"]) .back-top,html[data-isp-theme]:not([data-isp-theme="dark"]) .eyebrow,html[data-isp-theme]:not([data-isp-theme="dark"]) .hero h1 em,html[data-isp-theme]:not([data-isp-theme="dark"]) .section-heading h2 em,html[data-isp-theme]:not([data-isp-theme="dark"]) .assistant-intro h2 em,html[data-isp-theme]:not([data-isp-theme="dark"]) .stats strong,html[data-isp-theme]:not([data-isp-theme="dark"]) .library-note span,html[data-isp-theme]:not([data-isp-theme="dark"]) .quote-mark,html[data-isp-theme]:not([data-isp-theme="dark"]) .subject-arrow,html[data-isp-theme]:not([data-isp-theme="dark"]) .dialog-close,html[data-isp-theme]:not([data-isp-theme="dark"]) .isp3d-en,html[data-isp-theme]:not([data-isp-theme="dark"]) .isp3d-hint{color:var(--isp-accent)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .hero-meta b,html[data-isp-theme]:not([data-isp-theme="dark"]) .footer-bottom b,html[data-isp-theme]:not([data-isp-theme="dark"]) .subject-card h3{color:var(--isp-strong)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .hero-meta i{background:var(--isp-border)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .nav-cta,html[data-isp-theme]:not([data-isp-theme="dark"]) .btn-primary,html[data-isp-theme]:not([data-isp-theme="dark"]) .bot-avatar,html[data-isp-theme]:not([data-isp-theme="dark"]) .chat-input-row button,html[data-isp-theme]:not([data-isp-theme="dark"]) #lab .lab-tabs button[aria-pressed=true]{background:var(--isp-primary);color:var(--isp-on-primary);border-color:var(--isp-primary)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .btn-ghost,html[data-isp-theme]:not([data-isp-theme="dark"]) .search-box,html[data-isp-theme]:not([data-isp-theme="dark"]) .subject-icon,html[data-isp-theme]:not([data-isp-theme="dark"]) .assistant-points span,html[data-isp-theme]:not([data-isp-theme="dark"]) .chat-form select,html[data-isp-theme]:not([data-isp-theme="dark"]) .chat-input-row,html[data-isp-theme]:not([data-isp-theme="dark"]) .file-status{background:var(--isp-surface2);color:var(--isp-strong);border-color:var(--isp-border)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .search-box input,html[data-isp-theme]:not([data-isp-theme="dark"]) .chat-input-row input,html[data-isp-theme]:not([data-isp-theme="dark"]) .menu-toggle{color:var(--isp-strong)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .search-box input::placeholder,html[data-isp-theme]:not([data-isp-theme="dark"]) .chat-input-row input::placeholder{color:var(--isp-soft);opacity:1}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .nav-links a{color:inherit}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .glass-card{background:linear-gradient(145deg,var(--isp-book-a),var(--isp-book-b));border-color:var(--isp-border);color:var(--isp-strong);box-shadow:var(--isp-shadow)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .book-top,html[data-isp-theme]:not([data-isp-theme="dark"]) .book-bottom,html[data-isp-theme]:not([data-isp-theme="dark"]) .book-symbol,html[data-isp-theme]:not([data-isp-theme="dark"]) .float-chip,html[data-isp-theme]:not([data-isp-theme="dark"]) .float-chip span,html[data-isp-theme]:not([data-isp-theme="dark"]) .spark{color:var(--isp-accent)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .book-dot{color:var(--gold)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .book-symbol,html[data-isp-theme]:not([data-isp-theme="dark"]) .orbit{border-color:var(--isp-border)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .float-chip{background:var(--isp-surface);border-color:var(--isp-border);box-shadow:var(--isp-shadow)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .subject-card{background:linear-gradient(145deg,var(--isp-surface),var(--isp-surface2));border-color:var(--isp-border);color:var(--isp-strong)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .subject-card:hover{background:var(--isp-active);border-color:var(--isp-active-border)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .subject-card p,html[data-isp-theme]:not([data-isp-theme="dark"]) .subject-number{color:var(--isp-soft)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .subject-card.no-book .subject-icon,html[data-isp-theme]:not([data-isp-theme="dark"]) .subject-card.no-book .subject-tag{color:var(--gold)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .assistant-section{background:linear-gradient(110deg,var(--isp-surface2),var(--bg));border-color:var(--isp-border)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .chat-panel,html[data-isp-theme]:not([data-isp-theme="dark"]) .book-dialog{background:var(--isp-surface);color:var(--isp-strong);border-color:var(--isp-border);box-shadow:var(--isp-shadow)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .message.bot{background:var(--isp-surface2);color:var(--isp-strong)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .message.user{background:var(--isp-primary);color:var(--isp-on-primary)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .chat-tag{color:var(--isp-accent);border-color:var(--isp-border)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) footer{background:var(--isp-surface);border-color:var(--isp-border)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #lab .lab-panel,html[data-isp-theme]:not([data-isp-theme="dark"]) #drawing .draw-card,html[data-isp-theme]:not([data-isp-theme="dark"]) .ispExtra,html[data-isp-theme]:not([data-isp-theme="dark"]) #periodic .pt3d,html[data-isp-theme]:not([data-isp-theme="dark"]) .isp3d,html[data-isp-theme]:not([data-isp-theme="dark"]) .isp3d-info{background:var(--isp-surface);color:var(--isp-strong);border-color:var(--isp-border);box-shadow:var(--isp-shadow)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #lab select,html[data-isp-theme]:not([data-isp-theme="dark"]) #lab output,html[data-isp-theme]:not([data-isp-theme="dark"]) #drawing select,html[data-isp-theme]:not([data-isp-theme="dark"]) .ispExtra output,html[data-isp-theme]:not([data-isp-theme="dark"]) .ispExtra input,html[data-isp-theme]:not([data-isp-theme="dark"]) .ispExtra .pt-actions button,html[data-isp-theme]:not([data-isp-theme="dark"]) .isp3d-choices button{background:var(--isp-surface2);color:var(--isp-strong);border-color:var(--isp-border)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #lab input[type=range],html[data-isp-theme]:not([data-isp-theme="dark"]) #periodic .pt-actions input{accent-color:var(--isp-accent)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .isp3d-info h3{color:var(--isp-strong)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .isp3d-info p,html[data-isp-theme]:not([data-isp-theme="dark"]) .isp3d-choices small,html[data-isp-theme]:not([data-isp-theme="dark"]) #drawing .micro-key li,html[data-isp-theme]:not([data-isp-theme="dark"]) #periodic .pt-actions label{color:var(--isp-soft)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .isp3d-choices button:hover,html[data-isp-theme]:not([data-isp-theme="dark"]) .isp3d-choices button[aria-pressed=true],html[data-isp-theme]:not([data-isp-theme="dark"]) #periodic .pt-actions button[aria-pressed=true]{background:var(--isp-active);border-color:var(--isp-active-border);color:var(--isp-strong)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) .isp3d-stage,html[data-isp-theme]:not([data-isp-theme="dark"]) .pt-window{border-color:var(--isp-border);color:#eef5ff}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #planner{--pl-ink:var(--isp-strong);--pl-muted:var(--isp-soft);--pl-accent:var(--isp-accent);--pl-border:var(--isp-border)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-shell{background:linear-gradient(145deg,var(--isp-surface2),var(--isp-surface));border-color:var(--isp-border);box-shadow:var(--isp-shadow)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-tab,html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-day,html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-metric,html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-slot{background:linear-gradient(145deg,var(--isp-surface),var(--isp-surface2));border-color:var(--isp-border);color:var(--isp-strong);box-shadow:var(--isp-shadow)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-tab[aria-pressed=true],html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-day[aria-pressed=true],html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-switch[aria-pressed=true]{background:var(--isp-active);border-color:var(--isp-active-border);color:var(--isp-strong);box-shadow:var(--isp-shadow)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-tab small,html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-day small,html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-metric span,html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-time small,html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-note,html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-foot,html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-switch{color:var(--isp-soft)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-time,html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-metric strong{color:var(--isp-strong)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-icon,html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-segment,html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-week-wrap,html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-input,html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-meter{background:var(--isp-inset);border-color:var(--isp-border);color:var(--isp-strong);box-shadow:none}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-icon svg{stroke:var(--isp-accent)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-input::placeholder{color:var(--isp-soft);opacity:1}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-save{background:var(--isp-success);color:var(--isp-note);border-color:var(--isp-border)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-save[data-error=true]{background:var(--isp-surface2);color:var(--isp-error);border-color:var(--isp-error)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-slot[data-done=true]{background:var(--isp-success);border-color:var(--isp-note)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-tick{background:var(--isp-surface2);border-color:var(--isp-border);color:var(--isp-strong)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-tick[aria-pressed=true]{background:var(--isp-success);border-color:var(--isp-note);color:var(--isp-note)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-table th,html[data-isp-theme]:not([data-isp-theme="dark"]) #planner .pl-table td:first-child{background:var(--isp-surface2);color:var(--isp-strong)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #ispSideNav{background:var(--isp-surface);color:var(--isp-strong);border-color:var(--isp-border);box-shadow:var(--isp-shadow)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #ispSideNav a,html[data-isp-theme]:not([data-isp-theme="dark"]) #ispSideClose{color:var(--isp-strong)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #ispSideNav a:hover,html[data-isp-theme]:not([data-isp-theme="dark"]) #ispSideNav a:focus-visible{background:var(--isp-active);border-color:var(--isp-active-border)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) #ispSideToggle{background:var(--isp-primary);color:var(--isp-on-primary);border-color:var(--isp-primary)}
+html[data-isp-theme]:not([data-isp-theme="dark"]) button:focus-visible,html[data-isp-theme]:not([data-isp-theme="dark"]) input:focus-visible,html[data-isp-theme]:not([data-isp-theme="dark"]) textarea:focus-visible,html[data-isp-theme]:not([data-isp-theme="dark"]) select:focus-visible{outline-color:var(--isp-accent)}
+@media(max-width:650px){html[data-isp-theme]:not([data-isp-theme="dark"]) .nav-links{background:var(--isp-surface);border-color:var(--isp-border)}}
+html[data-isp-theme="amoled"] .ambient{opacity:.035}
+html[data-isp-theme="light"] .ambient{opacity:.065}
+html[data-isp-theme="amoled"] footer{background:#000}
+html[data-isp-theme="light"] #planner .pl-meter i{background:linear-gradient(90deg,#245d9e,#439ea1)}
+/* The science diagrams, colored periodic elements and 3D stages retain their own palettes. */
+
+</style>
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -20,6 +111,15 @@
       <a href="#home">الرئيسية</a><a href="#subjects">المواد الدراسية</a><a href="#assistant">اسأل المنصّة</a><a href="#space">الرحلة الفضائية</a><a href="#atlas">أعضاء الإنسان</a><a href="#periodic">الجدول الدوري</a><a href="#drawing">تعليم الرسم</a><a href="#lab">المختبر الافتراضي</a><a href="#planner">منظّم الدراسة</a><a href="#about">عن المنصّة</a>
     </nav>
     <a class="nav-cta" href="#subjects">ابدأ الدراسة <span>↗</span></a>
+    <details class="isp-theme-picker" id="ispThemePicker">
+  <summary id="ispThemeToggle" aria-label="تغيير مظهر المنصّة" title="تغيير المظهر"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 14.1A8.4 8.4 0 0 1 9.9 3.2a9 9 0 1 0 10.9 10.9Z"/></svg></summary>
+  <div class="isp-theme-menu" role="group" aria-label="مظهر المنصّة">
+    <button type="button" data-isp-appearance="dark" aria-pressed="true"><span class="isp-theme-dot" style="background:#162b49"></span>الأزرق الداكن</button>
+    <button type="button" data-isp-appearance="light" aria-pressed="false"><span class="isp-theme-dot" style="background:#f2f6fc"></span>الوضع الفاتح</button>
+    <button type="button" data-isp-appearance="amoled" aria-pressed="false"><span class="isp-theme-dot" style="background:#000"></span>الأسود AMOLED</button>
+    <button type="button" data-isp-appearance="system" aria-pressed="false"><span class="isp-theme-dot" style="background:linear-gradient(90deg,#f2f6fc 50%,#162b49 50%)"></span>حسب مظهر الجهاز</button>
+  </div>
+</details>
     <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">☰</button>
   </header>
 
@@ -440,5 +540,6 @@ root.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{
 <button id="ispSideToggle" type="button" aria-label="فتح قائمة الأقسام" aria-controls="ispSideNav" aria-expanded="false">☰</button>
 <nav id="ispSideNav" aria-label="قائمة الأقسام" inert><div style="display:flex;justify-content:space-between;align-items:center"><strong>أقسام المنصّة</strong><button id="ispSideClose" type="button" aria-label="إغلاق القائمة">×</button></div><a href="#home">الرئيسية</a><a href="#subjects">المواد الدراسية</a><a href="#assistant">اسأل المنصّة</a><a href="#space">الرحلة الفضائية</a><a href="#atlas">أعضاء الإنسان</a><a href="#periodic">الجدول الدوري</a><a href="#drawing">تعليم الرسم</a><a href="#lab">المختبر الافتراضي</a><a href="#planner">منظّم الدراسة</a><a href="#about">عن المنصّة</a></nav>
 <script>(()=>{const t=document.getElementById('ispSideToggle'),n=document.getElementById('ispSideNav'),c=document.getElementById('ispSideClose');function set(open,focus=true){n.classList.toggle('open',open);n.inert=!open;t.setAttribute('aria-expanded',String(open));if(focus)(open?c:t).focus()}t.addEventListener('click',()=>set(!n.classList.contains('open')));c.addEventListener('click',()=>set(false));n.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>set(false,false)));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&n.classList.contains('open'))set(false)});document.addEventListener('pointerdown',e=>{if(n.classList.contains('open')&&!n.contains(e.target)&&!t.contains(e.target))set(false,false)})})();</script>
+<script id="ispThemeUI">(()=>{const picker=document.getElementById('ispThemePicker'),toggle=document.getElementById('ispThemeToggle'),buttons=[...picker.querySelectorAll('[data-isp-appearance]')],appearance=window.ispAppearance;if(!appearance)return;const labels={dark:'الأزرق الداكن',light:'الوضع الفاتح',amoled:'الأسود AMOLED',system:'حسب مظهر الجهاز'};const paths={dark:'<path d="M20.8 14.1A8.4 8.4 0 0 1 9.9 3.2a9 9 0 1 0 10.9 10.9Z"/>',light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',amoled:'<circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="M12 3a9 9 0 0 1 0 18" stroke="currentColor"/>',system:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>'};function sync(){const value=appearance.get();for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.ispAppearance===value));toggle.setAttribute('aria-label','تغيير مظهر المنصّة: '+labels[value]);toggle.title=labels[value];toggle.querySelector('svg').innerHTML=paths[value]}for(const b of buttons)b.addEventListener('click',()=>{appearance.set(b.dataset.ispAppearance);sync();picker.open=false;toggle.focus()});document.addEventListener('pointerdown',e=>{if(picker.open&&!picker.contains(e.target))picker.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&picker.open){picker.open=false;toggle.focus()}});sync()})();</script>
 </body>
 </html>
