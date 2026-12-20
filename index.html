@@ -17,7 +17,7 @@
       <span class="brand-mark" style="font-size:12px;letter-spacing:0">ISP</span><span><b>Iraqi Student</b><small>PLATFORM</small></span>
     </a>
     <nav class="nav-links">
-      <a href="#home">الرئيسية</a><a href="#subjects">المواد الدراسية</a><a href="#assistant">اسأل المنصّة</a><a href="#space">الرحلة الفضائية</a><a href="#atlas">أعضاء الإنسان</a><a href="#periodic">الجدول الدوري</a><a href="#drawing">تعليم الرسم</a><a href="#lab">المختبر الافتراضي</a><a href="#planner">منظّم الدراسة</a><a href="#robotics">الروبوتات</a><a href="#about">عن المنصّة</a>
+      <a href="#home">الرئيسية</a><a href="#subjects">المواد الدراسية</a><a href="#assistant">اسأل المنصّة</a><a href="#space">الرحلة الفضائية</a><a href="#atlas">أعضاء الإنسان</a><a href="#periodic">الجدول الدوري</a><a href="#drawing">تعليم الرسم</a><a href="#lab">المختبر الافتراضي</a><a href="#planner">منظّم الدراسة</a><a href="#about">عن المنصّة</a>
     </nav>
     <a class="nav-cta" href="#subjects">ابدأ الدراسة <span>↗</span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">☰</button>
@@ -406,20 +406,6 @@ for(let d=0;d<7;d++){const b=make('button','pl-day');b.type='button';b.append(ma
 root.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{if(mode!==b.dataset.mode){mode=b.dataset.mode;render()}}));root.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{if(view!==b.dataset.view){view=b.dataset.view;render()}}));root.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',()=>{if(range!==b.dataset.range){range=b.dataset.range;render()}}));render();
 })();
 </script>
-<section id="robotics" class="section wrap" aria-labelledby="roboticsTitle" style="scroll-margin-top:90px">
-  <div style="background:radial-gradient(ellipse at 18% 10%,#173d62 0,transparent 55%),linear-gradient(120deg,#152a43,#0d192c);border:1px solid #355c80;border-radius:22px;padding:clamp(20px,5vw,48px);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:22px">
-    <div style="flex:1;min-width:min(100%,270px)">
-      <div class="eyebrow" style="color:#7de8e0">مختبر الروبوتات التفاعلي</div><h2 id="roboticsTitle" dir="ltr" style="text-align:right;font-size:clamp(32px,6vw,56px);line-height:1.2;margin:8px 0;color:#f3f7ff">Robotics <span style="color:#7de8e0">X</span></h2>
-      <p style="color:#d1e1f5;line-height:1.8;max-width:630px">صمّم روبوتك ثلاثي الأبعاد، اختر نوعه ولونه ووحدته، وبرمجه بالأوامر ثم اختبره في ساحة الروبوتات.</p>
-      <a class="btn btn-primary" href="./robotics.html" style="background:#7de8e0;color:#102239;text-decoration:none;margin-top:12px">ادخل مختبر Robotics X ←</a>
-    </div>
-    <div style="min-width:min(100%,230px);flex:0 1 260px;display:grid;gap:9px">
-      <div style="background:#0c192caa;border:1px solid #33546d;border-radius:12px;padding:13px;color:#e3f1ff"><b style="color:#7de8e0">🤖</b> تركيب الروبوت وتجهيزاته</div>
-      <div style="background:#0c192caa;border:1px solid #33546d;border-radius:12px;padding:13px;color:#e3f1ff"><b style="color:#7de8e0">⌘</b> برمجة الأوامر والتحكم اليدوي</div>
-      <div style="background:#0c192caa;border:1px solid #33546d;border-radius:12px;padding:13px;color:#e3f1ff"><b style="color:#7de8e0">◎</b> اختبار الحركة وتجنّب العوائق</div>
-    </div>
-  </div>
-</section>
 <section class="quote-section wrap">
       <div class="quote-mark">“</div><p>مو لازم تعرف كل الإجابات من البداية، المهم تظل تسأل وتحاول وتتعلم.</p><span>كل خطوة صغيرة تصنع فرقاً كبيراً.</span>
     </section>
@@ -452,7 +438,7 @@ root.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{
 @media(prefers-reduced-motion:reduce){#ispSideNav{transition:none}}
 </style>
 <button id="ispSideToggle" type="button" aria-label="فتح قائمة الأقسام" aria-controls="ispSideNav" aria-expanded="false">☰</button>
-<nav id="ispSideNav" aria-label="قائمة الأقسام" inert><div style="display:flex;justify-content:space-between;align-items:center"><strong>أقسام المنصّة</strong><button id="ispSideClose" type="button" aria-label="إغلاق القائمة">×</button></div><a href="#home">الرئيسية</a><a href="#subjects">المواد الدراسية</a><a href="#assistant">اسأل المنصّة</a><a href="#space">الرحلة الفضائية</a><a href="#atlas">أعضاء الإنسان</a><a href="#periodic">الجدول الدوري</a><a href="#drawing">تعليم الرسم</a><a href="#lab">المختبر الافتراضي</a><a href="#planner">منظّم الدراسة</a><a href="#robotics">الروبوتات</a><a href="#about">عن المنصّة</a></nav>
+<nav id="ispSideNav" aria-label="قائمة الأقسام" inert><div style="display:flex;justify-content:space-between;align-items:center"><strong>أقسام المنصّة</strong><button id="ispSideClose" type="button" aria-label="إغلاق القائمة">×</button></div><a href="#home">الرئيسية</a><a href="#subjects">المواد الدراسية</a><a href="#assistant">اسأل المنصّة</a><a href="#space">الرحلة الفضائية</a><a href="#atlas">أعضاء الإنسان</a><a href="#periodic">الجدول الدوري</a><a href="#drawing">تعليم الرسم</a><a href="#lab">المختبر الافتراضي</a><a href="#planner">منظّم الدراسة</a><a href="#about">عن المنصّة</a></nav>
 <script>(()=>{const t=document.getElementById('ispSideToggle'),n=document.getElementById('ispSideNav'),c=document.getElementById('ispSideClose');function set(open,focus=true){n.classList.toggle('open',open);n.inert=!open;t.setAttribute('aria-expanded',String(open));if(focus)(open?c:t).focus()}t.addEventListener('click',()=>set(!n.classList.contains('open')));c.addEventListener('click',()=>set(false));n.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>set(false,false)));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&n.classList.contains('open'))set(false)});document.addEventListener('pointerdown',e=>{if(n.classList.contains('open')&&!n.contains(e.target)&&!t.contains(e.target))set(false,false)})})();</script>
 </body>
 </html>
