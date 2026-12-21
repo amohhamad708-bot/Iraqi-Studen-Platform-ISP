@@ -426,7 +426,7 @@ function label(text,p){labels.push({text,p})}
 function desk(){
  box([0,-.25,0],6.8,.36,4.1,'#365270');
  box([0,-.055,0],6.86,.08,4.16,'#7790aa');
- for(const x of [-3.08,3.08])for(const z of [-1.78,1.78])cylinder([x,-.63,z],[x,-.42,z],.18,'#25344b',1,10);
+ for(const x of [-3.08,3.08])for(const z of [-1.78,1.78]){cylinder([x,-.63,z],[x,-.42,z],.18,'#25344b',1,18);cylinder([x,-.66,z],[x,-.60,z],.22,'#152231',1,18)}
  // Raised, pale worktop border.
  for(const z of [-2.03,2.03])box([0,0,z],6.65,.035,.045,'#c3d5e8');
  for(const x of [-3.35,3.35])box([x,0,0],.045,.035,4,'#c3d5e8');
@@ -437,7 +437,7 @@ function physics(){
  const wire='#447bbb',wireOn=energized?'#5faeff':wire;
  // Battery pack with metal terminals and marked positive/negative ends.
  box([-2.35,.32,0],1.1,.65,1.32,'#26374e');
- box([-2.35,.68,0],1.1,.12,1.32,'#55708c');
+ box([-2.35,.68,0],1.1,.12,1.32,'#55708c');for(let k=0;k<5;k++)box([-2.35,.24+k*.072,.67],.90,.025,.025,'#526c83');
  cylinder([-2.35,.74,-.43],[-2.35,.94,-.43],.16,'#d5b773',1,14);
  cylinder([-2.35,.74,.43],[-2.35,.94,.43],.16,'#aebdcb',1,14);
  box([-2.35,.39,.672],.78,.37,.025,'#2c73bd');
@@ -479,8 +479,8 @@ function chemistry(){
  ring([cx,2.48,cz],1.04,.057,'#d0f3ff',.85,32);
  ring([cx,.12,cz],1.03,.052,'#9ecfe9',.65,28);
  // Graduated marks on the beaker (not a calibrated measuring instrument).
- for(let i=0;i<6;i++){
-  let y=.44+i*.31;const z=cz+1.047;
+ for(let i=0;i<9;i++){
+  let y=.38+i*.225;const z=cz+1.047;
   box([cx+.42+(i%2?0:.06),y,z],i%2?.34:.22,.022,.020,'#e8f7ff',.85)
  }
  // Digital pH meter on the right, with probe extending into the solution.
@@ -504,7 +504,7 @@ function biology(){
  tube([[-2.65,.39,-.48],[-2.80,1.12,-.48],[-2.75,2.02,-.48],[-2.35,2.52,-.48],[-1.88,2.68,-.48]],.28,'#a3b5c5',1,16);
  ellipsoid([-2.76,1.32,-.48],[.33,.47,.33],'#a3b5c5',1,0,8,12);
  box([-1.73,1.02,.1],1.52,.13,1.32,'#213a54');
- box([-1.70,1.095,.09],.88,.035,.70,'#b6dae6',.64);
+ box([-1.70,1.095,.09],.88,.035,.70,'#b6dae6',.64);for(const x of [-2.15,-1.25]){box([x,1.12,.27],.12,.055,.66,'#b8c9d4');cylinder([x,1.14,.55],[x,1.19,.55],.075,'#536b81',1,14)}
  ellipsoid([-1.70,1.14,.09],[.16,.045,.13],'#75c18e',1,0,6,12);
  cylinder([-1.65,2.44,.02],[-1.83,2.94,-.48],.31,'#bdcbd8',1,20);
  cylinder([-1.83,2.94,-.48],[-1.93,3.19,-.7],.29,'#253b55',1,20);
@@ -540,8 +540,8 @@ function project(p){
 }
 const rgbCache=new Map();function shade(color,normal,emit){
  let a=rgbCache.get(color);if(!a){let n=parseInt(color.slice(1),16);a=[n>>16&255,n>>8&255,n&255];rgbCache.set(color,a)}
- const lit=.46+.54*Math.abs(dot(normal,light)),factor=lit+(1-lit)*emit;
- return 'rgb('+a.map(v=>Math.round(v*factor)).join(',')+')'
+ const direct=Math.max(0,dot(normal,light)),fill=Math.max(0,dot(normal,unit([.55,.4,-.7]))),lit=.40+.54*direct+.17*fill,factor=lit+(1-lit)*emit;
+ return 'rgb('+a.map((v,i)=>Math.round(Math.min(255,v*factor+Math.pow(direct,10)*(i===2?13:9)))).join(',')+')'
 }
 function path(points){ctx.beginPath();points.forEach((p,i)=>{if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y)})}
 function sample(points,t){
@@ -642,6 +642,23 @@ try{
 .isp3d-error{padding:16px;position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#101e35;z-index:4}
 .isp3d-error[hidden]{display:none}
 @media(max-width:720px){.isp3d-layout{grid-template-columns:1fr}.isp3d-stage{min-height:300px}.isp3d canvas{height:clamp(320px,80vw,460px)}.isp3d-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* More natural 3D studio staging; all models retain touch and keyboard controls. */
+#atlas .isp3d-stage{background:radial-gradient(ellipse at 48% 39%,#314457,#101c2b 57%,#070c14 100%);box-shadow:inset 0 0 55px #05091088}
+#atlas .isp3d canvas{height:clamp(390px,53vw,610px)}
+#atlas .isp3d-info{gap:14px}
+#atlas .anatomy-key{border-top:1px solid var(--isp-border,#355477);padding-top:12px;display:grid;gap:8px}
+#atlas .anatomy-key h4{font-size:14px;margin:0}
+#atlas .anatomy-key ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+#atlas .anatomy-key li{display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.6;color:var(--isp-soft,#c4d7ec)}
+#atlas .anatomy-key li i{display:block;flex:0 0 13px;width:13px;height:13px;border:1px solid #ffffff55;margin-top:4px;border-radius:4px}
+#drawing .micro3d .isp3d-stage{background:radial-gradient(ellipse at 40% 35%,#28475c,#0a1928 63%,#070e16)}
+#space .isp3d-stage{box-shadow:inset 0 0 46px #0009}
+#periodic #ptGrid button{border-radius:8px!important;box-shadow:inset 0 1px 2px #ffffff70,inset 0 -3px 0 #0002,0 7px 0 #263a50,0 12px 14px #0006}
+#periodic #ptGrid button:before{height:11px;background:linear-gradient(#536f8c,#20354b)}
+#periodic #ptGrid button:after{width:9px;background:linear-gradient(90deg,#2f4967,#132235)}
+#periodic .pt-stage.flat #ptGrid button{box-shadow:none}
+@media(max-width:720px){#atlas .isp3d canvas{height:clamp(350px,95vw,510px)}#atlas .isp3d-stage{min-height:350px}}
 </style>
 <section class="section wrap" id="space"><div class="section-heading"><div><div class="eyebrow">ISP SPACE EXPLORER</div><h2>الرحلة <em>الفضائية</em></h2><p>استكشف النظام الشمسي وكواكبه الثمانية من كل زاوية.</p></div></div>
 <div class="isp3d" data-viewer="space"><div class="isp3d-layout">
@@ -651,8 +668,8 @@ try{
 <section class="section wrap" id="atlas"><div class="section-heading"><div><div class="eyebrow">ISP HUMAN ANATOMY</div><h2>أعضاء <em>الإنسان</em></h2><p>تعرّف على أعضاء الجسم ووظائفها من خلال نماذج تفاعلية.</p></div></div>
 <div class="isp3d" data-viewer="atlas"><div class="isp3d-layout">
 <div class="isp3d-stage"><canvas tabindex="0" aria-label="نموذج ثلاثي الأبعاد لأعضاء الإنسان؛ استخدم الأسهم للتدوير"></canvas><span class="isp3d-tag">التشريح التفاعلي · 3D</span><div class="isp3d-error" hidden>تعذر تشغيل الرسوم ثلاثية الأبعاد على هذا الجهاز. يمكنك قراءة معلومات الأعضاء من القائمة.</div><div class="isp3d-controls"><button type="button" data-action="in" aria-label="تكبير">＋</button><button type="button" data-action="out" aria-label="تصغير">−</button><button type="button" data-action="spin" aria-pressed="true">إيقاف الحركة</button><button type="button" data-action="reset">إعادة العرض</button></div></div>
-<div class="isp3d-info"><div><span class="isp3d-en" data-en></span><h3 data-name></h3></div><p data-desc aria-live="polite"></p><div class="isp3d-choices" data-choices></div></div></div>
-<p class="isp3d-hint">اختر العضو واسحب لتدويره وكبّره بإصبعين. النماذج تعليمية مبسطة، وليست أطلساً طبياً دقيقاً أو بمقياس موحّد.</p></div></section>
+<div class="isp3d-info"><div><span class="isp3d-en" data-en></span><h3 data-name></h3></div><p data-desc aria-live="polite"></p><div class="isp3d-choices" data-choices></div><div class="anatomy-key"><h4>الأجزاء الظاهرة</h4><ul data-organ-key></ul></div></div></div>
+<p class="isp3d-hint">اختر العضو واسحب لتدويره أو كبّره بإصبعين. الأشكال والألوان تشريحية توضيحية وليست صور مسح طبي أو بمقياس موحّد.</p></div></section>
 <script>(()=>{'use strict';
 const plans=[
  ['النظام الشمسي','Solar system','الشمس في مركز النظام الشمسي، وتدور حولها ثمانية كواكب. اختر كوكباً لمشاهدته عن قرب.'],
@@ -674,6 +691,15 @@ const organs=[
  ['الكليتان','Kidneys','ترشحان الدم وتساعدان على تنظيم الماء والأملاح وتكوين البول.'],
  ['الأمعاء','Intestines','تمتص الأمعاء الدقيقة معظم المغذيات، وتمتص الأمعاء الغليظة الماء المتبقي.']
 ];
+const organKeys=[
+ [['96333d','عضلة القلب والبطينان'],['bb4545','الشريان الأبهر وفروعه'],['6688a4','الجذع الرئوي والأوعية الزرقاء'],['d29a79','الأوعية التاجية على سطح القلب']],
+ [['e5b7aa','نصفا الكرة المخية والتلافيف'],['946361','المخيخ ذو الطيات الدقيقة'],['c79e88','جذع الدماغ']],
+ [['dfa5a0','الرئتان وفصوصهما'],['75444f','الشقوق بين الفصوص'],['e3c3ad','القصبة الهوائية والشعبتان'],['537a9d','الأوعية قرب نقير الرئة']],
+ [['aa5141','الفصان الرئيسيان للكبد'],['b7947f','الرباط المنجلي التوضيحي'],['72935a','المرارة والقنوات الصفراوية']],
+ [['c4877d','قاع المعدة وجسمها'],['ae5650','الأوعية السطحية'],['d7ad88','بداية الاثني عشر']],
+ [['bd615c','نسيج الكليتين'],['bb4545','الشرايين الكلوية'],['537a9d','الأوردة الكلوية'],['e9c4aa','الحالبان']],
+ [['b37a67','الأمعاء الغليظة ذات الحواصر'],['d69b86','حلقات الأمعاء الدقيقة'],['c18b79','الزائدة الدودية']]
+];
 const PI=Math.PI,TAU=PI*2, clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,k)=>a.map(x=>x*k),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/(Math.hypot(...a)||1)),mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t),rgb=x=>[parseInt(x.slice(0,2),16)/255,parseInt(x.slice(2,4),16)/255,parseInt(x.slice(4,6),16)/255],noise=(x,y,z)=>Math.sin(x*8.7+Math.sin(y*6.3)*1.8+Math.cos(z*9.1))*0.45+Math.sin(y*13.2+z*4.7)*0.27+Math.cos(z*19.7+x*13)*0.18;
 function builder(){
  const v=[];
@@ -682,46 +708,163 @@ function builder(){
  function surf(fn,color,m=48,n=32){const rows=[];for(let j=0;j<=n;j++){const row=[];for(let i=0;i<=m;i++){const u=i/m,t=j/n,p=fn(u,t),du=sub(fn(u+.0004,t),fn(u-.0004,t)),dv=sub(fn(u,t+.0004),fn(u,t-.0004));let normal=norm(cross(dv,du));if(Math.hypot(...normal)<.1)normal=[0,t<.5?1:-1,0];row.push([p,normal,typeof color==='function'?color(u,t,p):color]);}rows.push(row)}for(let j=0;j<n;j++)for(let i=0;i<m;i++){const a=rows[j][i],b=rows[j][i+1],c=rows[j+1][i],d=rows[j+1][i+1];tri(a,c,b);tri(b,c,d)}}
  function ell(center,scale,col,shape,angle=0,m=48,n=32){surf((u,t)=>{const a=u*TAU,b=t*PI,x=Math.sin(b)*Math.cos(a),y=Math.cos(b),z=Math.sin(b)*Math.sin(a),f=shape?shape(x,y,z,u,t):[x,y,z];let p=f.map((x,i)=>x*scale[i]);return add(center,[p[0]*Math.cos(angle)-p[1]*Math.sin(angle),p[0]*Math.sin(angle)+p[1]*Math.cos(angle),p[2]])},col,m,n)}
  function tube(points,r,col,m=20){const last=points.length-1;function pos(t){const s=clamp(t,0,1)*last,i=Math.min(last-1,Math.floor(s)),f=s-i,p0=points[Math.max(0,i-1)],p1=points[i],p2=points[i+1],p3=points[Math.min(last,i+2)];return p1.map((a,k)=>.5*((2*a)+(-p0[k]+p2[k])*f+(2*p0[k]-5*a+4*p2[k]-p3[k])*f*f+(-p0[k]+3*a-3*p2[k]+p3[k])*f*f*f))}
- surf((u,t)=>{const p=pos(t),tangent=norm(sub(pos(t+.001),pos(t-.001))),axis=Math.abs(tangent[2])>.92?[1,0,0]:[0,0,1],a=norm(cross(tangent,axis)),b=norm(cross(a,tangent)),rr=typeof r==='function'?r(t):r;return add(p,add(mul(a,Math.cos(u*TAU)*rr),mul(b,Math.sin(u*TAU)*rr)))},col,m,Math.max(32,points.length*6))}
+ const N=Math.min(200,Math.max(14,points.length*6)),frames=[];let previous=null;for(let j=0;j<=N;j++){const t=j/N,tangent=norm(sub(pos(t+.001),pos(t-.001)));let a=previous?sub(previous,mul(tangent,dot(previous,tangent))):cross(tangent,Math.abs(tangent[2])>.92?[1,0,0]:[0,0,1]);if(Math.hypot(...a)<.001)a=cross(tangent,Math.abs(tangent[0])>.9?[0,1,0]:[1,0,0]);a=norm(a);previous=a;frames.push(a)}surf((u,t)=>{const p=pos(t),tangent=norm(sub(pos(t+.001),pos(t-.001))),q=clamp(t,0,1)*N,j=Math.min(N-1,Math.floor(q)),a=norm(mix(frames[j],frames[j+1],q-j)),b=norm(cross(a,tangent)),rr=typeof r==='function'?r(clamp(t,0,1)):r;return add(p,add(mul(a,Math.cos(u*TAU)*rr),mul(b,Math.sin(u*TAU)*rr)))},col,m,N)}
  function ring(center,r0,r1,c,tilt=0){const f=(a,r)=>add(center,[Math.cos(a)*r,Math.sin(a)*r*Math.sin(tilt),Math.sin(a)*r*Math.cos(tilt)]),n=[0,Math.cos(tilt),-Math.sin(tilt)];for(let i=0;i<112;i++){const a=i*TAU/112,b=(i+1)*TAU/112;const p=[f(a,r0),n,c],q=[f(a,r1),n,c],s=[f(b,r0),n,c],t=[f(b,r1),n,c];tri(p,q,s);tri(q,t,s)}}
- return {v,ell,tube,ring}
+ return {v,ell,tube,ring,surf}
 }
-const palette=[['e9d9c3','5b514a'],['f2d196','b77e42'],['2467a9','77a456'],['e99660','803e2c'],['ead0b2','a66b46'],['efdab0','987b53'],['a6e0e5','529da8'],['6faaf3','28569c']];
-function planet(b,i,c,r){const [a,d]=palette[i].map(rgb);b.ell(c,[r,r,r],(u,t)=>{const x=Math.sin(t*PI)*Math.cos(u*TAU),y=Math.cos(t*PI),z=Math.sin(t*PI)*Math.sin(u*TAU),no=noise(x,y,z);
- if(i===2){const land=Math.sin(x*5+z*3)+Math.cos(y*9-z*5)+Math.sin(z*9+x*3)*.7+no*.7;let q=land>.6?mix(d,rgb('b5a476'),clamp(no+.3,0,.7)):mix(a,rgb('153878'),clamp(-no,0,.6));if(Math.abs(y)>.87)q=mix(q,rgb('e8f3fc'),.92);else if(Math.sin(y*30+z*9+x*4)+no>.87)q=mix(q,rgb('ecf7ff'),.66);return q}
- if(i===4||i===5){let f=.5+.42*Math.sin(t*PI*(i===4?21:29)+no*.55)+.12*Math.sin(t*PI*57);if(i===4 && ((x-.32)**2+(y+.22)**2*5+(z-.85)**2)<.11)return rgb('ba7051');return mix(a,d,clamp(f,0,1))}
- if(i===1)return mix(a,d,clamp(.45+no*.45+Math.sin(y*17+z*4)*.16,0,1));
- if(i===0||i===3)return mix(a,d,clamp(.37+no*.8+(Math.sin(x*24)*Math.sin(y*25)*Math.sin(z*22)>.61?.23:0),0,1));
- return mix(a,d,clamp(.3+Math.sin(y*13+no)*.14+no*.2,0,1))
- },null,0,64,44);
- if(i===5){for(let k=0;k<12;k++){const lo=r*(1.23+k*.065);if(k===6)continue;b.ring(c,lo,lo+r*.061,mix(rgb('d4be94'),rgb('88745d'),.15+.23*(k%3)),.2)}}
+const palette=[['d1c3ae','605952'],['e7cd95','ab763e'],['246aa9','6f9359'],['ca805b','653e31'],['ead3be','a96e4e'],['e8d4a5','9c7a54'],['a7dce0','679fae'],['5e93d9','30589e']];
+function planet(b,i,c,r){
+ const [a,d]=palette[i].map(rgb),sphere=(u,t)=>[Math.sin(t*PI)*Math.cos(u*TAU),Math.cos(t*PI),Math.sin(t*PI)*Math.sin(u*TAU)];
+ const geology=(x,y,z)=>.46*Math.sin(x*12+Math.sin(z*9)*2)+.29*Math.cos(y*19+x*7)+.15*Math.sin(z*39+y*25)+.08*Math.cos(x*77-z*51);
+ const craters=Array.from({length:i===0?24:12},(_,k)=>{let y=1-2*(k+.5)/(i===0?24:12),phi=(k+.7)*2.39996323,rr=Math.sqrt(1-y*y);return {p:[Math.cos(phi)*rr,y,Math.sin(phi)*rr],r:.065+.085*(.5+.5*Math.sin(k*13.17))}});
+ function crater(p){let h=0;for(const q of craters){let dd=Math.sqrt(Math.max(0,2-2*dot(p,q.p)))/q.r;if(dd<1.25)h+=-.032*Math.exp(-dd*dd*4)+.015*Math.exp(-((dd-.85)**2)*32)}return h}
+ function continent(x,y,z){
+  const lon=Math.atan2(z,x),lat=Math.asin(y);
+  const areas=[[-1.7,.43,.53,.57],[-1.2,-.35,.29,.58],[.06,.12,.39,.57],[.38,.51,.65,.30],[1.08,.57,.78,.55],[1.68,.22,.46,.40],[2.0,-.44,.35,.23],[2.9,.66,.20,.22]];
+  let v=-2;for(const [l,b,rx,ry] of areas){let dx=Math.atan2(Math.sin(lon-l),Math.cos(lon-l));v=Math.max(v,1-(dx/rx)**2-((lat-b)/ry)**2)}return v+.20*geology(x,y,z)
+ }
+ b.ell(c,[r,r,r],(u,t,p)=>{
+  const [x,y,z]=sphere(u,t),g=geology(x,y,z),n=noise(x,y,z);
+  if(i===2){
+   const land=continent(x,y,z),landCol=mix(d,rgb('bba676'),clamp(.22+g*.55+Math.max(0,.35-Math.abs(y))*.5,0,.9)),seaCol=mix(a,rgb('17366e'),clamp(.48+g*.40+Math.max(0,-y)*.1,0,.9));let color=mix(seaCol,landCol,clamp((land+.09)/.18,0,1));
+   if(Math.abs(y)>.91)color=mix(color,rgb('f4f8f9'),.95);
+   else{const cloud=Math.sin(y*34+Math.sin(z*7+x*5)*2.3+x*17)+.56*Math.sin(x*31-y*21+z*12)+.2*n;color=mix(color,rgb('f2f5f3'),clamp((cloud-.78)*.75,0,.72))}
+   return color
+  }
+  if(i===0||i===3){const ca=crater([x,y,z]);let color=mix(a,d,clamp(.43+g*.37+n*.16-ca*5,0,1));if(i===3){const dust=Math.sin(x*5+z*7+y*6);color=mix(color,rgb('dc9a6f'),clamp(.21+dust*.25,0,.5));if(Math.abs(y)>.94)color=mix(color,rgb('eee2cc'),.82)}return color}
+  if(i===4||i===5){const f=.50+.27*Math.sin(t*PI*(i===4?18:27)+g*.65)+.15*Math.sin(t*PI*46+g*.4)+.06*Math.cos(t*PI*87);let col=mix(a,d,clamp(f,0,1));
+   if(i===4){const ang=Math.atan2(z,x),spot=((ang-1.3)/.32)**2+((y+.24)/.13)**2;if(spot<1.25)col=mix(col,mix(rgb('b65d43'),rgb('eed2b8'),.16+.23*Math.sin(spot*18)),clamp((1.25-spot)*2,0,.93))}
+   return col
+  }
+  if(i===1)return mix(a,d,clamp(.38+.23*Math.sin(y*25+g*4+x*2)+g*.36,0,1));
+  if(i===6)return mix(a,d,clamp(.21+.065*Math.sin(y*19+g*.3)+g*.10,0,.5));
+  return mix(a,d,clamp(.38+.16*Math.sin(y*20+g)+g*.22,0,.9));
+ },i===0||i===3?(x,y,z)=>{const f=1+crater([x,y,z])+.006*geology(x,y,z);return [x*f,y*f,z*f]}:null,0,112,76);
+ if(i===5){for(let k=0;k<18;k++){const lo=r*(1.22+k*.052);if(k===9)continue;const col=mix(rgb('dbc6a2'),rgb('766553'),clamp(.18+.26*Math.sin(k*2.2)+.18*Math.sin(k*.6),0,.65));b.ring(c,lo,lo+r*.052,col,.26)}}
 }
 function spaceMesh(i){const b=builder();if(i===0){const r=[.15,.23,.25,.19,.59,.47,.34,.32],dist=[1.15,1.72,2.29,2.86,3.65,4.75,5.81,6.69],angles=[.5,2.4,5.1,3.6,.16,2.65,4.35,5.8];b.ell([0,0,0],[.7,.7,.7],(u,t)=>mix(rgb('ffb82c'),rgb('fff4a0'),.5+.4*Math.sin(u*47+t*31)),null,0,40,28);dist.forEach((d,k)=>{b.ring([0,0,0],d-.012,d+.012,rgb('40597e'));planet(b,k,[Math.cos(angles[k])*d,0,Math.sin(angles[k])*d],r[k])})}else planet(b,i-1,[0,0,0],1.28);return b.v}
-function organMesh(i){const b=builder(),red=rgb('b34248'),pink=rgb('cf827f'),dark=rgb('7d303e'),cream=rgb('d8b5a0'),blue=rgb('698eb2');const tissue=c=>(u,t,p)=>mix(c,rgb('f3b5a1'),clamp(.15+noise(...p)*.26,0,.42));
- if(i===0){
- const heartShape=(x,y,z)=>[x*(.7+.28*(y+1)),y,z*(.75+.22*(y+1))];b.ell([-.26,-.22,0],[.72,1.12,.65],tissue(red),heartShape,-.24);b.ell([.38,.02,-.08],[.53,.9,.61],tissue(rgb('a52e40')),heartShape,.14);
- b.tube([[.2,.65,-.1],[.18,1.05,-.12],[.25,1.34,-.12],[.58,1.42,-.12],[.85,1.16,-.12]],.19,tissue(red));
- b.tube([[-.23,.62,.04],[-.29,1.01,.12],[-.58,1.12,.12],[-.84,.98,.08]],.15,blue);
- b.tube([[.39,.65,-.26],[.62,1,-.22],[.72,1.3,-.25]],.12,dark);
- b.tube([[-.35,.57,.55],[-.21,.25,.66],[-.16,-.14,.65],[-.04,-.66,.54]],.035,rgb('e9b2a0'));
- b.tube([[-.21,.25,.66],[-.52,.18,.55],[-.67,-.12,.43]],.025,rgb('e9b2a0'));
- b.tube([[-.15,-.12,.65],[.18,-.18,.65],[.34,-.4,.55]],.023,rgb('e9b2a0'));
- }else if(i===1){
- const folds=(x,y,z)=>{const f=1+.055*Math.sin(x*33+Math.sin(y*19)*2+z*14)*Math.cos(z*22+y*12);return [x*f,y*f,z*f]};[-1,1].forEach(s=>{b.ell([s*.51,.14,0],[.63,.86,1.03],(u,t,p)=>mix(rgb('c9858d'),rgb('f0b6ad'),clamp(.48+noise(...p)*.65,0,1)),folds,0,76,50);b.ell([s*.38,-.66,-.48],[.4,.35,.49],tissue(dark),folds,0,48,36)});b.tube([[0,-.46,-.32],[0,-.93,-.36],[.02,-1.2,-.25]],t=>.18-.05*t,tissue(pink));
- }else if(i===2){
- [-1,1].forEach(s=>{b.ell([s*.66,-.15,0],[.56,1.23,.65],tissue(pink),(x,y,z)=>[x*(.8-.25*y),y,z*(.95-.12*y)],s*.13,56,38);b.tube([[s*.15,.72,.25],[s*.4,.37,.55],[s*.65,.02,.65],[s*.89,-.36,.42]],t=>.082*(1-.75*t),cream);b.tube([[s*.4,.37,.55],[s*.25,.05,.46],[s*.25,-.36,.48]],t=>.05*(1-.72*t),cream);b.tube([[s*.65,.02,.65],[s*.82,.19,.45]],t=>.035*(1-.55*t),cream)});b.tube([[0,1.4,.05],[0,1.05,.05],[0,.71,.2]],.15,cream);[-1,1].forEach(s=>b.tube([[0,.73,.2],[s*.22,.52,.3],[s*.45,.21,.43]],.095,cream));
- }else if(i===3){
- b.ell([-.34,.17,0],[1.03,.65,.72],tissue(rgb('903c30')),(x,y,z)=>[x,y*(.85-.22*x),z],-.12);b.ell([.55,.06,.01],[.78,.47,.52],tissue(rgb('9f4234')),(x,y,z)=>[x,y*(1-.45*x),z],.28);b.ell([-.12,-.46,.45],[.17,.32,.16],tissue(rgb('739357')),null,-.2);b.tube([[-.12,-.5,.43],[.1,-.46,.35],[.2,-.71,.17]],.05,rgb('8ea561'));
- }else if(i===4){
- b.tube([[-.38,1.24,-.05],[-.38,.88,-.05],[-.44,.51,-.04],[-.69,.22,0],[-.74,-.34,0],[-.43,-.68,0],[.19,-.64,0],[.57,-.28,0],[.81,-.32,0]],t=>.12+.49*Math.pow(Math.sin(PI*t),2),tissue(rgb('c47d7d')),40);
- b.tube([[.76,-.32,0],[1,-.48,0],[.98,-.85,.03]],.12,tissue(cream));
- }else if(i===5){
- [-1,1].forEach(s=>{const c=s*.78;b.ell([c,.05,0],[.5,.91,.49],tissue(rgb('a34748')),(x,y,z)=>[x+s*.45*Math.exp(-y*y*6)*(1-x*x),y,z],s*.15,64,42);b.tube([[s*.54,.12,.14],[s*.27,.08,.14],[0,.28,.05]],.087,red);b.tube([[s*.55,-.04,.18],[s*.29,-.09,.18],[0,-.18,.05]],.085,blue);b.tube([[s*.52,-.2,.08],[s*.48,-.55,.08],[s*.32,-.94,.08],[s*.23,-1.3,.08]],.059,cream)});
- }else{
- b.tube([[-.55,-1.02,0],[-.95,-.64,0],[-1.02,.57,0],[-.77,.97,0],[.79,.97,0],[1.02,.58,0],[.98,-.63,0],[.65,-.88,0],[.2,-1.07,0],[.03,-1.35,0]],.19,(u,t,p)=>mix(rgb('bb7867'),rgb('e0ab94'),.35+.18*Math.cos(t*TAU*23)+noise(...p)*.16),28);
- const pts=[];for(let k=0;k<7;k++){let y=.66-k*.21;pts.push([k%2?-.65:.65,y,.14],[0,y-.07,.28],[k%2?.65:-.65,y-.14,.2])}b.tube(pts,.092,tissue(rgb('db9b8e')),20);
+// Organic anatomical meshes. Coordinates are schematic, not medical scan data.
+function organMesh(i){
+ const b=builder(),C=rgb,red=C('b64c4b'),artery=C('bb4545'),vein=C('537a9d'),warm=C('e6b095'),pale=C('e9c4aa');
+ const tissue=(base,highlight='f0a98f',strength=.22)=>(u,t,p)=>mix(base,C(highlight),clamp(.12+noise(...p)*strength+.045*Math.sin(p[0]*43+p[1]*31+p[2]*27),0,.32));
+ const surface=(fn,col,m=84,n=56)=>b.surf(fn,col,m,n);
+ const sphere=(u,t)=>{const a=u*TAU,v=t*PI;return [Math.sin(v)*Math.cos(a),Math.cos(v),Math.sin(v)*Math.sin(a)]};
+ const path=(pts,r,col,m=14)=>b.tube(pts,r,col,m);
+ function torus(center,axis,r,thickness,col){
+  const tangent=norm(axis),a=norm(cross(tangent,Math.abs(tangent[2])>.9?[1,0,0]:[0,0,1])),d=norm(cross(tangent,a));
+  surface((u,t)=>{let phi=u*TAU,theta=t*TAU,ring=add(mul(a,Math.cos(phi)),mul(d,Math.sin(phi)));return add(center,add(mul(ring,r+thickness*Math.cos(theta)),mul(tangent,thickness*Math.sin(theta))))},col,36,10);
  }
- return b.v
+ function vessel(pts,r,col,open=true){
+  path(pts,r,tissue(col,'e6b19e',.12),18);
+  if(open){const end=pts[pts.length-1],axis=norm(sub(end,pts[pts.length-2])),radius=typeof r==='function'?r(1):r;torus(end,axis,radius*.88,radius*.13,mix(col,pale,.24));}
+ }
+ function sweep(points,profile,color,m=52,n=80){
+  const N=points.length-1;
+  function sample(arr,t){const s=clamp(t,0,1)*N,j=Math.min(N-1,Math.floor(s)),f=s-j,p0=arr[Math.max(0,j-1)],p1=arr[j],p2=arr[j+1],p3=arr[Math.min(N,j+2)];return p1.map((v,k)=>.5*((2*v)+(-p0[k]+p2[k])*f+(2*p0[k]-5*v+4*p2[k]-p3[k])*f*f+(-p0[k]+3*v-3*p2[k]+p3[k])*f*f*f))}
+  const point=(u,t)=>{const p=sample(points,t),tng=norm(sub(sample(points,t+.001),sample(points,t-.001))),a=norm(cross(tng,Math.abs(tng[2])>.92?[1,0,0]:[0,0,1])),d=norm(cross(a,tng)),rr=sample(profile,t),angle=u*TAU;return add(p,add(mul(a,Math.cos(angle)*Math.max(.018,rr[0])),mul(d,Math.sin(angle)*Math.max(.018,rr[1]))))};surface(point,color,m,n);return point
+ }
+ if(i===0){
+  // One connected ventricular mass with unequal chambers, oblique apex and coronary groove.
+  const heart=(u,t)=>{let [x,y,z]=sphere(u,t),f=.74+.23*y+.08*Math.sin(PI*(y+1));const groove=Math.exp(-((x-.10+.24*y)**2)/.016)*Math.max(0,z)**2;return [x*1.03*f-.31*y+.07,y*1.13-.29,z*(.66+.09*y)-.075*groove+.025*Math.sin(y*11+x*8)]};
+  surface(heart,(u,t,p)=>{const [x,y,z]=sphere(u,t),g=Math.exp(-((x-.10+.24*y)**2)/.02)*Math.max(0,z)**2, fibers=.04*Math.sin(y*57+x*31+4*Math.sin(z*9));return mix(mix(C('96333d'),C('ca6455'),clamp(.44+noise(...p)*.32+fibers,0,1)),C('642a36'),g*.48)},112,78);
+  // The atrial appendages and atrial base are rounded, irregular muscular tissue.
+  const auricle=(x,y,z)=>{const f=1+.026*Math.sin(7*x+5*y+z*4)+.018*Math.sin(y*8-z*6);return [x*f,y*f,z*f]};
+  b.ell([-.60,.48,.19],[.40,.35,.35],tissue(C('843b4d')),auricle,-.26,64,44);
+  b.ell([.47,.53,.13],[.32,.28,.29],tissue(C('a94b4e')),auricle,.28,58,38);
+  b.ell([.08,.54,-.35],[.68,.48,.36],tissue(C('8f4149')),auricle,0,60,42);
+  // Ascending aorta and curved arch, with its three branches.
+  vessel([[.26,.43,-.12],[.29,.83,-.17],[.19,1.18,-.18],[.05,1.36,-.26],[-.25,1.35,-.34],[-.48,1.15,-.46],[-.46,.79,-.5]],t=>.175-.035*t,artery);
+  [[.16,1.28,-.20,.23,1.72,-.19],[-.035,1.35,-.27,-.11,1.70,-.27],[-.23,1.30,-.36,-.43,1.56,-.38]].forEach(p=>vessel([p.slice(0,3),[(p[0]+p[3])/2,p[1]+.14,(p[2]+p[5])/2],p.slice(3)],.073,artery));
+  // Pulmonary trunk bifurcates just below the arch; superior and inferior vena cava.
+  vessel([[-.20,.35,.28],[-.18,.72,.30],[-.27,1.03,.25]],.176,C('6688a4'),false);
+  vessel([[-.27,1.03,.25],[-.50,1.09,.14],[-.76,1.02,.03],[-1.00,.95,-.03]],t=>.155-.043*t,C('6688a4'));
+  vessel([[-.27,1.03,.25],[.09,1.05,.15],[.38,1.03,-.02],[.65,.97,-.06]],t=>.137-.025*t,C('6688a4'));
+  vessel([[-.62,.31,-.28],[-.72,.70,-.32],[-.72,1.11,-.34],[-.72,1.44,-.35]],.143,vein);
+  vessel([[-.63,.25,-.42],[-.69,-.08,-.43],[-.67,-.43,-.44]],.135,vein);
+  for(const s of [-1,1])for(let k=0;k<2;k++)vessel([[s*.29,.54-k*.2,-.52],[s*.64,.56-k*.23,-.55],[s*.91,.58-k*.28,-.52]],.084,C('b46a68'));
+  // Coronary vessels follow the surface rather than floating above it.
+  function onHeart(u,t,offset=.018){const p=heart(u,t);return add(p,mul(norm(sub(p,[0,-.2,0])),offset))}
+  function coronary(uv,r,col){path(uv.map(v=>onHeart(v[0],v[1],.027)),t=>r*(1-.57*t),col,14)}
+  const gold=C('d29a79'),cor=C('963039');
+  coronary([[.21,.20],[.23,.33],[.24,.45],[.245,.61],[.25,.76],[.25,.90]],.049,gold);
+  coronary([[.215,.30],[.16,.32],[.10,.40],[.055,.47],[.025,.58]],.036,cor);
+  coronary([[.235,.43],[.30,.46],[.36,.51],[.40,.62]],.033,gold);
+  coronary([[.245,.61],[.18,.63],[.13,.70]],.026,cor);
+  coronary([[.245,.60],[.30,.65],[.34,.71]],.024,cor);
+  coronary([[.75,.25],[.74,.42],[.73,.61],[.72,.82]],.032,gold);
+ }else if(i===1){
+  // The cortical surface has continuous folded gyri and sharply recessed sulci.
+  const pattern=(x,y,z)=>{let phase=13*x+9*y+11*z+2.1*Math.sin(y*6-z*5)+1.6*Math.sin(z*8+x*3);return Math.sin(phase)+.32*Math.sin(x*17-z*10+y*7)+.12*Math.sin(z*22+y*15)};
+  for(const s of [-1,1]){
+   function coord(u,t){const [x,y,z]=sphere(u,t),f=pattern(x+s*.17,y,z),g=Math.exp(-f*f*5.5),rip=1+.018*Math.tanh(f*2)-.069*g;return [s*(.535+.485*x*rip),.16+(y*.80+.05*z)*rip,z*1.04*rip-.03]}
+   surface(coord,(u,t,p)=>{const [x,y,z]=sphere(u,t),f=pattern(x+s*.17,y,z),g=Math.exp(-f*f*5.5);return mix(mix(C('ba8582'),C('e5b7aa'),clamp(.56+noise(...p)*.26,0,1)),C('79535a'),g*.45)},154,112);
+   // Cerebellar folia form narrower, fine parallel ridges below the back of the cerebrum.
+   const folia=(x,y,z)=>{let f=1+.022*Math.sin(32*y+3*z+1.2*Math.sin(x*6));return [x*f,y*f,z*f]};
+   b.ell([s*.36,-.66,-.57],[.39,.32,.44],(u,t,p)=>mix(C('946361'),C('d8a18f'),.55+.23*Math.sin(p[1]*100+p[2]*12)),folia,0,82,52);
+  }
+  sweep([[0,-.40,-.27],[0,-.63,-.22],[0,-.88,-.20],[.02,-1.12,-.15],[.015,-1.32,-.12]],[[.18,.19],[.21,.18],[.16,.15],[.12,.12],[.09,.10]],tissue(C('c79e88')),40,48);
+  b.ell([0,-.68,-.08],[.21,.17,.23],tissue(C('c89f90')),null,0,48,32);
+ }else if(i===2){
+  // Asymmetric lungs: right has two fissures, left one and a cardiac notch.
+  for(const s of [-1,1]){
+   function lung(u,t){let [x,y,z]=sphere(u,t),medial=Math.max(0,-s*x),notch=s===1?.43*Math.exp(-((y+.23)**2)/.13)*medial*Math.max(0,z+.25):0;
+    let fiss=Math.exp(-((y+.30*z+.14*s)**2)/.005)+(s===-1?Math.exp(-((y-.31+.1*z)**2)/.004):0),f=1-.024*fiss;
+    const ybase=y<-.55?-.55+(y+.55)*.55:y;return [s*(s===1?.65:.69)+(x*(.84-.27*y)*.64+s*notch)*f,-.12+ybase*1.24,z*(.67-.18*y)*f]}
+   surface(lung,(u,t,p)=>{const [x,y,z]=sphere(u,t),f=Math.exp(-((y+.30*z+.14*s)**2)/.004)+(s===-1?Math.exp(-((y-.31+.1*z)**2)/.004):0);let speck=.055*Math.sin(p[0]*90)*Math.cos(p[1]*85+p[2]*45);return mix(mix(C('b7686f'),C('dfa5a0'),clamp(.48+noise(...p)*.46+speck,0,1)),C('75444f'),clamp(f*.62,0,.64))},104,72);
+  }
+  const cartilage=C('e3c3ad'), airway=C('bfa18f');
+  vessel([[0,1.46,0],[0,1.15,0],[0,.92,.015],[0,.58,.04]],.16,airway,false);
+  for(let k=0;k<9;k++)torus([0,.65+k*.092,.018],[0,1,0],.157,.022,cartilage);
+  for(const s of [-1,1]){
+   vessel([[0,.63,.035],[s*.20,.42,.05],[s*.39,.30,.08],[s*.60,.18,.10]],t=>.115-.035*t,cartilage,false);
+   vessel([[s*.14,.27,-.08],[s*.32,.20,-.06],[s*.48,.08,-.07]],.073,vein,false);
+   vessel([[s*.18,.10,.03],[s*.35,.02,.05],[s*.55,-.15,.10]],.055,artery,false);
+  }
+ }else if(i===3){
+  // Broad right lobe and tapering left lobe form one continuous hepatic wedge.
+  function liver(u,t){let [x,y,z]=sphere(u,t);const taper=.83-.24*x;return [x*1.43,y*(.68-.20*x)+.06*x,z*.75*taper+.04*y]}
+  surface(liver,(u,t,p)=>{const fiss=Math.exp(-((p[0]-.15+.2*p[1])**2)/.009)*Math.max(0,p[2]);return mix(mix(C('72342b'),C('aa5141'),clamp(.48+noise(...p)*.35,0,1)),C('4b2927'),fiss*.6)},104,70);
+  const band=[];for(let k=0;k<22;k++){let t=.13+.62*k/21;band.push(add(liver(.235+.014*Math.sin(k*.1),t),[0,0,.009]))}path(band,t=>.025+.011*Math.sin(t*PI),C('b7947f'),12);
+  b.ell([-.47,-.50,.28],[.19,.34,.19],tissue(C('72935a'),'b7b985'),(x,y,z)=>[x*(.81-.22*y),y,z],-.26,66,44);
+  vessel([[-.46,-.78,.28],[-.31,-.65,.19],[-.14,-.59,.09],[.03,-.82,-.03]],.045,C('829f65'),false);
+  vessel([[.12,-.42,-.20],[.15,-.63,-.22],[.25,-.84,-.29]],.12,vein,false);
+  vessel([[.05,-.44,-.12],[-.02,-.65,-.14],[-.09,-.80,-.12]],.062,artery,false);
+ }else if(i===4){
+  // A smooth J-shaped gastric body: fundus, body, antrum, pylorus and duodenum.
+  const gastric=C('c4877d');
+  const stomach=sweep([[.25,1.43,-.04],[.25,1.10,-.04],[.37,.78,-.03],[.55,.43,0],[.44,.03,.04],[.15,-.35,.04],[-.32,-.56,.02],[-.72,-.45,0],[-.97,-.25,-.04]],[[.105,.11],[.12,.12],[.33,.30],[.60,.51],[.61,.55],[.56,.49],[.39,.32],[.23,.21],[.13,.13]],tissue(gastric,'e6b6a3',.33),76,110);
+  vessel([[-.97,-.25,-.04],[-1.10,-.40,-.11],[-1.15,-.66,-.15],[-.94,-.93,-.24],[-.61,-1.00,-.27]],.15,C('d7ad88'),false);
+  function onStomach(u,t){return add(stomach(u,t),[0,0,.017])}
+  const outer=[];for(let k=0;k<=20;k++){const t=.29+.58*k/20;outer.push(onStomach(.14+.03*Math.sin(t*8),t))}path(outer,t=>.024*(1-.37*t),C('ae5650'),12);
+  for(let k=0;k<4;k++){const t=.38+k*.12;path([onStomach(.15,t),onStomach(.22,t+.02),onStomach(.27,t+.05)],.012,C('ad6358'),10)}
+ }else if(i===5){
+  for(const s of [-1,1]){
+   function kidney(u,t){let [x,y,z]=sphere(u,t),medial=Math.max(0,-s*x),notch=.33*Math.exp(-y*y*8)*Math.pow(medial,2);return [s*.85+x*.60+s*notch+.055*y,y*.98+(s===1?-.08:.11),z*.46*(.98+.06*y)]}
+   surface(kidney,(u,t,p)=>{let [x,y,z]=sphere(u,t);let g=Math.max(0,-s*x)*Math.exp(-y*y*12);return mix(mix(C('85383f'),C('bd615c'),clamp(.47+noise(...p)*.39,0,1)),C('6f343c'),g*.51)},104,70);
+   const yy=s===1?-.08:.11;
+   b.ell([s*.53,yy,.09],[.105,.22,.13],tissue(C('aa7c62')),null,0,38,26);
+   vessel([[s*.53,yy+.11,.07],[s*.30,yy+.13,.08],[0,.32,-.06]],.075,artery,false);
+   vessel([[s*.53,yy-.01,.14],[s*.30,yy-.03,.15],[-.14,-.04,-.11]],.084,vein,false);
+   vessel([[s*.54,yy-.14,-.03],[s*.46,yy-.45,-.03],[s*.43,-.78,-.02],[s*.27,-1.27,-.01],[s*.19,-1.5,0]],t=>.061-.019*t,pale,false);
+  }
+  vessel([[0,1.2,-.06],[0,.61,-.06],[0,-.12,-.06],[0,-.76,-.06]],.074,artery,false);
+  vessel([[-.14,1.2,-.11],[-.14,.55,-.11],[-.14,-.11,-.11],[-.14,-.76,-.11]],.09,vein,false);
+ }else{
+  // Haustra segment the large bowel; finer continuous loops fill the central abdomen.
+  const colon=[[-.70,-.92,0],[-.98,-.75,0],[-1.07,-.24,-.03],[-1.04,.41,-.03],[-.92,.80,0],[-.62,.98,.02],[0,1.00,.06],[.64,.96,.04],[.95,.79,0],[1.03,.25,-.02],[.99,-.40,-.03],[.81,-.73,.02],[.54,-.80,.12],[.34,-1.00,.12],[.17,-1.16,.06],[.12,-1.43,.01]];
+  path(colon,t=>.165+.036*Math.pow(.5+.5*Math.cos(t*TAU*26),.6),(u,t,p)=>mix(C('b37a67'),C('e0b298'),clamp(.48+.24*Math.cos(t*TAU*26)+noise(...p)*.22,0,1)),32);
+  // Continuous small-bowel loops with alternating depth, distinct from the outer frame.
+  const p=[[.48,.82,-.13],[.31,.68,-.02],[.20,.70,.16],[-.28,.67,.28],[-.62,.49,.28],[-.46,.30,.31],[.02,.40,.35],[.57,.43,.35],[.69,.21,.37],[.33,.12,.39],[-.28,.20,.38],[-.72,.06,.28],[-.53,-.15,.32],[.0,-.08,.32],[.61,-.08,.35],[.63,-.36,.36],[.16,-.30,.40],[-.38,-.33,.36],[-.66,-.48,.25],[-.28,-.62,.26],[.30,-.56,.33],[.58,-.69,.20],[.32,-.82,.08],[-.10,-.80,-.02],[-.54,-.80,-.08],[-.77,-.70,-.07]];
+  path(p,t=>.10+.018*Math.sin(t*TAU*4),tissue(C('d69b86'),'f2c8b2',.26),22);
+  b.ell([-.97,-.82,.015],[.21,.26,.21],tissue(C('b98271')),null,-.1,54,36);
+  path([[-.96,-.96,.04],[-1.02,-1.12,.04],[-.90,-1.23,.12],[-.79,-1.19,.15]],t=>.046-.020*t,tissue(C('c18b79')),12);
+ }
+ // Centre each organ for consistent framing, including all connecting structures.
+ const v=b.v,min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+ for(let k=0;k<v.length;k+=9)for(let j=0;j<3;j++){min[j]=Math.min(min[j],v[k+j]);max[j]=Math.max(max[j],v[k+j])}
+ const center=mix(min,max,.5);let radius=0;for(let k=0;k<v.length;k+=9)radius=Math.max(radius,Math.hypot(v[k]-center[0],v[k+1]-center[1],v[k+2]-center[2]));
+ const scale=1.48/(radius||1);for(let k=0;k<v.length;k+=9)for(let j=0;j<3;j++)v[k+j]=(v[k+j]-center[j])*scale;
+ return v;
 }
 const microbes=[
  ['البكتيريا','Bacterium','نموذج لبكتيريا عصوية متحركة، يوضّح الجدار والغشاء والمادة الوراثية والريبوسومات والسوط. لا توجد نواة حقيقية محاطة بغشاء.'],
@@ -734,7 +877,7 @@ const microKeys=[
 function microMesh(i){
  const b=builder(),shell=rgb('6ba6c7'),gold=rgb('e9bb6b'),purple=rgb('b780dd'),mint=rgb('83e3ca'),cyan=rgb('73d7e7');
  // The front sector of the enclosing surface is removed to reveal the interior.
- function enclosure(center,scale,shape){b.ell(center,scale,(u,t,p)=>mix(shell,rgb('9fd4e3'),clamp(.35+noise(...p)*.3,0,1)),(x,y,z,u,t)=>{let a=(.43+u*.64)*TAU,q=t*PI;let xx=Math.sin(q)*Math.cos(a),yy=Math.cos(q),zz=Math.sin(q)*Math.sin(a);return shape?shape(xx,yy,zz):[xx,yy,zz]},0,72,48)}
+ function enclosure(center,scale,shape){b.ell(center,scale,(u,t,p)=>mix(shell,rgb('9fd4e3'),clamp(.39+noise(...p)*.46+.085*Math.sin(p[0]*67+p[1]*48)*Math.cos(p[2]*59),0,1)),(x,y,z,u,t)=>{let a=(.43+u*.64)*TAU,q=t*PI;let xx=Math.sin(q)*Math.cos(a),yy=Math.cos(q),zz=Math.sin(q)*Math.sin(a);return shape?shape(xx,yy,zz):[xx,yy,zz]},0,92,66)}
  function tiny(center,scale,col,angle=0){b.ell(center,scale,col,null,angle,10,8)}
  function hairs(scale,cell){for(let j=0;j<9;j++){let y=-.78+j*.195,rr=Math.sqrt(1-y*y);for(let k=0;k<12;k++){let a=(.44+k*.62/11)*TAU,x=Math.cos(a)*rr,z=Math.sin(a)*rr;let c=cell?[(x*(.9+.12*y)-.13*y*y)*scale[0],y*scale[1],z*(.87+.13*y)*scale[2]]:[x*scale[0],Math.sign(y)*Math.pow(Math.abs(y),.56)*scale[1],z*scale[2]],n=norm([x/scale[0],y/scale[1],z/scale[2]]);const end=add(c,mul(n,cell?.14:.2)),r=cell?.017:.021;b.tube([c,add(c,mul(n,.075)),end],r,mint,6)}}}
  if(i===0){
@@ -742,12 +885,12 @@ function microMesh(i){
   enclosure([0,0,0],[.66,1.28,.55],capsule);
   // Bright inner rim on the two edges of the cutaway.
   [.43,1.07].forEach(u=>{const a=u*TAU,p=[];for(let j=0;j<=24;j++){const t=j/24*PI,x=Math.sin(t)*Math.cos(a),y=Math.cos(t),z=Math.sin(t)*Math.sin(a),q=capsule(x,y,z);p.push([q[0]*.66,q[1]*1.28,q[2]*.55])}b.tube(p,.026,rgb('9dc9d9'),8)});
-  const dna=[];for(let k=0;k<55;k++){const t=k/54*TAU*5;dna.push([.22*Math.sin(t),-1+2*k/54,.12*Math.cos(t)+.05])}b.tube(dna,.035,gold,9);
-  for(let k=0;k<28;k++){const a=k*2.39996,y=-.92+(k%10)*.19,r=.32+.04*Math.sin(k);tiny([Math.cos(a)*r,y,Math.sin(a)*.19+.07],[.049,.049,.049],purple)}
+  const dna=[];for(let k=0;k<=96;k++){const t=k/96*TAU*8;dna.push([.24*Math.sin(t)+.08*Math.cos(t*1.57),-.86+1.72*k/96+.09*Math.sin(t*1.7),.19*Math.cos(t)+.05*Math.sin(t*2.4)+.08])}b.tube(dna,.032,gold,10);
+  for(let k=0;k<44;k++){const a=k*2.39996,y=-.94+(k%17)*.116,r=.29+.09*Math.sin(k);tiny([Math.cos(a)*r,y,Math.sin(a)*.20+.07],[.041,.039,.043],purple)}
   hairs([.66,1.28,.55],false);
   const flag=[];for(let k=0;k<36;k++){const t=k/35;flag.push([.2+.32*Math.sin(t*TAU*1.5),-1.18-t*1.1,.22*Math.cos(t*TAU*1.5)])}b.tube(flag,.033,mint,10)
  }else{
-  const shape=(x,y,z)=>[x*(.9+.12*y)-.13*y*y,y,z*(.87+.13*y)];
+  const shape=(x,y,z)=>[x*(.95+.13*y)-.15*y*y-.10*Math.exp(-((y-.12)**2)/.11)*Math.max(0,x),y,z*(.89+.14*y)];
   enclosure([0,0,0],[.73,1.43,.55],shape);
   hairs([.73,1.43,.55],true);
   b.ell([-.19,.13,.09],[.3,.49,.22],gold,(x,y,z)=>[x+.24*y*y,y,z],-.25,36,24);
@@ -763,17 +906,17 @@ function createRenderer(canvas){
  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false});if(!gl)throw Error('No WebGL');
  function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
  const vs=shader(gl.VERTEX_SHADER,'attribute vec3 aPos,aNorm,aColor;uniform vec2 uRot;uniform vec2 uView;uniform float uScale;varying vec3 vCol,vNorm;vec3 rot(vec3 p){float c=cos(uRot.x),s=sin(uRot.x),a=cos(uRot.y),b=sin(uRot.y);p=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);return vec3(p.x,a*p.y-b*p.z,b*p.y+a*p.z);}void main(){vec3 p=rot(aPos)*uScale;float w=4.0-p.z;gl_Position=vec4(p.x*3.2/uView.x,p.y*3.2/uView.y,p.z*(-1.2)+1.0,w);vNorm=rot(aNorm);vCol=aColor;}');
- const fs=shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 vCol,vNorm;void main(){vec3 n=normalize(vNorm);if(n.z<0.0)n=-n;float d=max(0.0,dot(n,normalize(vec3(-0.45,0.7,1.0))));float rim=pow(1.0-abs(n.z),2.0);float spec=pow(abs(dot(n,normalize(vec3(-0.2,0.3,1.0)))),22.0);gl_FragColor=vec4(vCol*(0.33+0.67*d)+vec3(0.07,0.11,0.18)*rim+spec*0.1,1.0);}');
+ const fs=shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 vCol,vNorm;void main(){vec3 n=normalize(vNorm);if(n.z<0.0)n=-n;vec3 key=normalize(vec3(-0.60,0.78,0.92)),fill=normalize(vec3(0.75,0.22,0.55));float d=max(0.0,dot(n,key));float f=max(0.0,dot(n,fill));float rim=pow(1.0-abs(n.z),2.7);float spec=pow(max(0.0,dot(n,normalize(key+vec3(0.0,0.0,1.0)))),29.0);vec3 col=vCol*(0.38+0.61*d+0.17*f)+vec3(0.11,0.15,0.18)*rim+vec3(1.0,0.91,0.82)*spec*0.12;gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);}');
  const p=gl.createProgram();gl.attachShader(p,vs);gl.attachShader(p,fs);gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.useProgram(p);const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);['aPos','aNorm','aColor'].forEach((k,i)=>{const l=gl.getAttribLocation(p,k);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,36,i*12)});const rot=gl.getUniformLocation(p,'uRot'),view=gl.getUniformLocation(p,'uView'),scale=gl.getUniformLocation(p,'uScale');gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);let count=0;
- return {mesh(v){gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);count=v.length/9},draw(yaw,pitch,z){let w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),dpr=Math.min(window.devicePixelRatio||1,1.7);if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform2f(rot,yaw,pitch);gl.uniform2f(view,w/Math.min(w,h),h/Math.min(w,h));gl.uniform1f(scale,z);gl.drawArrays(gl.TRIANGLES,0,count)}}
+ return {mesh(v){gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);count=v.length/9},draw(yaw,pitch,z){let w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),dpr=Math.min(window.devicePixelRatio||1,2);if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform2f(rot,yaw,pitch);gl.uniform2f(view,w/Math.min(w,h),h/Math.min(w,h));gl.uniform1f(scale,z);gl.drawArrays(gl.TRIANGLES,0,count)}}
 }
-function init(root){const space=root.dataset.viewer==='space',micro=root.dataset.viewer==='micro',data=space?plans:micro?microbes:organs,canvas=root.querySelector('canvas'),choices=root.querySelector('[data-choices]'),tag=root.querySelector('.isp3d-tag'),spinBtn=root.querySelector('[data-action=spin]'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let r,index=0,yaw=0,pitch=0,zoom=1,spin=!reduced,visible=true,last=0,dirty=true;
- const base=()=>space&&index===0?.14:space&&index===6?.44:micro&&index===0?.46:.65;
- function reset(){yaw=space&&index===0?.4:-.28;pitch=space&&index===0?.9:.08;zoom=1;dirty=true}
+function init(root){const space=root.dataset.viewer==='space',micro=root.dataset.viewer==='micro',data=space?plans:micro?microbes:organs,canvas=root.querySelector('canvas'),choices=root.querySelector('[data-choices]'),tag=root.querySelector('.isp3d-tag'),spinBtn=root.querySelector('[data-action=spin]'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let r,index=0,yaw=0,pitch=0,zoom=1,spin=space&&!reduced,visible=!('IntersectionObserver'in window),last=0,dirty=true,pendingMesh=true;
+ const base=()=>space&&index===0?.14:space&&index===6?.36:micro&&index===0?.46:.65;
+ function reset(){yaw=space&&index===0?.4:-.28;pitch=space&&index===0?.9:space&&index===6?-.28:!space&&!micro&&index===1?.15:.08;zoom=1;dirty=true}
  function setSpin(v){spin=v;spinBtn.textContent=v?'إيقاف الحركة':'تشغيل الحركة';spinBtn.setAttribute('aria-pressed',String(v));dirty=true}
  function fail(){root.querySelector('.isp3d-error').hidden=false;root.querySelector('.isp3d-controls').style.display='none';r=null}
  try{r=createRenderer(canvas)}catch(e){console.warn('ISP 3D:',e.message);fail()}
- function select(i){index=i;root.querySelector('[data-name]').textContent=data[i][0];root.querySelector('[data-en]').textContent=data[i][1];root.querySelector('[data-desc]').textContent=data[i][2];tag.textContent=data[i][0]+' · 3D';if(micro){const keys=root.querySelector('[data-key]');keys.replaceChildren();microKeys[i].forEach(([color,label])=>{const li=document.createElement('li'),swatch=document.createElement('i');swatch.style.background='#'+color;li.append(swatch,document.createTextNode(label));keys.append(li)});const dropdown=document.getElementById('drawSpecies'),value=i===0?'bacteria':'paramecium';if(dropdown&&dropdown.value!==value){dropdown.value=value;dropdown.dispatchEvent(new Event('change'))}}[...choices.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));reset();if(r)try{r.mesh(space?spaceMesh(i):micro?microMesh(i):organMesh(i))}catch(e){console.warn(e);fail()}}
+ function select(i){index=i;root.querySelector('[data-name]').textContent=data[i][0];root.querySelector('[data-en]').textContent=data[i][1];root.querySelector('[data-desc]').textContent=data[i][2];tag.textContent=data[i][0]+' · 3D';if(!space&&!micro){const list=root.querySelector('[data-organ-key]');list.replaceChildren();organKeys[i].forEach(([color,label])=>{const li=document.createElement('li'),swatch=document.createElement('i');swatch.style.background='#'+color;li.append(swatch,document.createTextNode(label));list.append(li)})}if(micro){const keys=root.querySelector('[data-key]');keys.replaceChildren();microKeys[i].forEach(([color,label])=>{const li=document.createElement('li'),swatch=document.createElement('i');swatch.style.background='#'+color;li.append(swatch,document.createTextNode(label));keys.append(li)});const dropdown=document.getElementById('drawSpecies'),value=i===0?'bacteria':'paramecium';if(dropdown&&dropdown.value!==value){dropdown.value=value;dropdown.dispatchEvent(new Event('change'))}}[...choices.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));reset();pendingMesh=true;dirty=true}
  data.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.textContent=v[0];const s=document.createElement('small');s.textContent=v[1];b.append(s);b.onclick=()=>select(i);choices.append(b)});
  root.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>{switch(b.dataset.action){case'in':zoom=clamp(zoom*1.2,.65,1.8);break;case'out':zoom=clamp(zoom/1.2,.65,1.8);break;case'reset':reset();break;case'spin':setSpin(!spin);break}dirty=true}));
  const pointers=new Map();function dist(){const p=[...pointers.values()];return p.length===2?Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]):0}
@@ -785,7 +928,7 @@ function init(root){const space=root.dataset.viewer==='space',micro=root.dataset
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail()});
  if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;dirty=true}).observe(root);
  if('ResizeObserver'in window)new ResizeObserver(()=>dirty=true).observe(canvas);
- function frame(t){if(!r)return;let dt=Math.min((t-last)/1000,.05);last=t;if(visible){if(spin){yaw+=dt*.25;dirty=true}if(dirty){r.draw(yaw,pitch,base()*zoom);dirty=false}}requestAnimationFrame(frame)}
+ function frame(t){if(!r)return;let dt=Math.min((t-last)/1000,.05);last=t;if(visible){if(pendingMesh){try{r.mesh(space?spaceMesh(index):micro?microMesh(index):organMesh(index));pendingMesh=false;dirty=true}catch(e){console.warn(e);fail();return}}if(spin){yaw+=dt*.25;dirty=true}if(dirty){r.draw(yaw,pitch,base()*zoom);dirty=false}}requestAnimationFrame(frame)}
  setSpin(spin);select(0);if(micro){document.getElementById('drawSpecies')?.addEventListener('change',e=>{const i=e.target.value==='bacteria'?0:1;if(i!==index)select(i)})}if(r)requestAnimationFrame(frame)
 }
 document.querySelectorAll('[data-viewer]').forEach(init);
