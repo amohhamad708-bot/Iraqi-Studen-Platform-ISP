@@ -12,7 +12,7 @@
 <script id="ispThemeBoot">
 (()=>{
   'use strict';
-  const key='ispAppearanceV1', customKey='ispCustomThemeV1', media=window.matchMedia('(prefers-color-scheme: dark)');
+  const key='ispAppearanceV1', media=window.matchMedia('(prefers-color-scheme: dark)');
   const root=document.documentElement, meta=document.querySelector('meta[name="theme-color"]');
   const modes=[{id:'night',name:'ليلي',light:false},{id:'vivid',name:'نيون',light:false},{id:'pastel',name:'باستيل',light:true},{id:'paper',name:'ورقي',light:true}];
   const presets=[
@@ -55,21 +55,13 @@
     {id:'coffee',name:'القهوة | Coffee',h:30,mode:'paper'},
     {id:'lavender',name:'اللافندر | Lavender',h:262,mode:'pastel'}
   ].map(t=>({...t,...palette(t.h,t.mode),preset:true}));
-  const catalog=[...presets,...special,...Array.from({length:1000},(_,i)=>generated(i))], byId=new Map(catalog.map(t=>[t.id,t]));
-  let custom={color:'#3b82f6',mode:'night'};
-  function isCustom(v){return v&&/^#[0-9a-f]{6}$/i.test(v.color)&&modes.some(m=>m.id===v.mode)}
+  const catalog=[...presets,...special,...Array.from({length:8},(_,i)=>generated(i))], byId=new Map(catalog.map(t=>[t.id,t]));
   let preference='dark';
-  try{const stored=JSON.parse(localStorage.getItem(customKey)||'null');if(isCustom(stored))custom=stored;const saved=localStorage.getItem(key);if(byId.has(saved)||saved==='custom')preference=saved}catch(e){}
-  function customPalette(value=custom){
-    const [r,g,b]=value.color.slice(1).match(/../g).map(x=>parseInt(x,16)/255),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;
-    let h=0;if(d) h=60*(max===r?((g-b)/d+6)%6:max===g?(b-r)/d+2:(r-g)/d+4);
-    const s=d?d/(1-Math.abs(2*l-1))*100:0;
-    return {id:'custom',name:'ثيمي الخاص',mode:value.mode,...palette(h,value.mode,s)};
-  }
+  try{const saved=localStorage.getItem(key);if(byId.has(saved))preference=saved;else if(saved)localStorage.setItem(key,'dark');localStorage.removeItem('ispCustomThemeV1')}catch(e){}
   const dynamicKeys=['--bg','--panel','--panel2','--line','--muted','--text','--blue','--blue2','--gold','--isp-surface','--isp-surface2','--isp-inset','--isp-border','--isp-accent','--isp-strong','--isp-soft','--isp-primary','--isp-on-primary','--isp-active','--isp-active-border','--isp-shadow','--isp-top','--isp-note','--isp-success','--isp-error','--isp-book-a','--isp-book-b'];
   function apply(){
     const actual=preference==='system'?(media.matches?'dark':'light'):preference;
-    const p=actual==='custom'?customPalette():byId.get(actual);
+    const p=byId.get(actual);
     const dynamic=!!(p&&p.surface2);
     dynamicKeys.forEach(k=>root.style.removeProperty(k));root.style.removeProperty('color-scheme');
     root.dataset.ispTheme=dynamic?'palette':actual;root.dataset.ispPreference=preference;
@@ -79,7 +71,7 @@
     }
     if(meta)meta.content=p.bg;return actual;
   }
-  window.ispAppearance={catalog,modes,get:()=>preference,apply,custom:()=>({...custom}),customPalette,selected:()=>preference==='custom'?customPalette():byId.get(preference),set(value){if(!byId.has(value)&&value!=='custom')return;preference=value;try{localStorage.setItem(key,value)}catch(e){}apply()},saveCustom(value){if(!isCustom(value))return;custom={...value};try{localStorage.setItem(customKey,JSON.stringify(custom))}catch(e){}this.set('custom')}};
+  window.ispAppearance={catalog,get:()=>preference,apply,selected:()=>byId.get(preference),set(value){if(!byId.has(value))return;preference=value;try{localStorage.setItem(key,value)}catch(e){}apply()}};
   apply();const change=()=>{if(preference==='system')apply()};if(media.addEventListener)media.addEventListener('change',change);else if(media.addListener)media.addListener(change);
 })();
 </script>
@@ -964,14 +956,12 @@ root.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{
 <nav id="ispSideNav" aria-label="قائمة الأقسام" inert><div style="display:flex;justify-content:space-between;align-items:center"><strong>أقسام المنصّة</strong><button id="ispSideClose" type="button" aria-label="إغلاق القائمة">×</button></div><a href="#home">الرئيسية</a><a href="#subjects">المواد الدراسية</a><a href="#assistant">اسأل المنصّة</a><a href="#space">الرحلة الفضائية</a><a href="#atlas">أعضاء الإنسان</a><a href="#periodic">الجدول الدوري</a><a href="#drawing">تعليم الرسم</a><a href="#lab">المختبر الافتراضي</a><a href="#planner">منظّم الدراسة</a><a href="#about">عن المنصّة</a></nav>
 <script>(()=>{const t=document.getElementById('ispSideToggle'),n=document.getElementById('ispSideNav'),c=document.getElementById('ispSideClose');function set(open,focus=true){n.classList.toggle('open',open);n.inert=!open;t.setAttribute('aria-expanded',String(open));if(focus)(open?c:t).focus()}t.addEventListener('click',()=>set(!n.classList.contains('open')));c.addEventListener('click',()=>set(false));n.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>set(false,false)));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&n.classList.contains('open'))set(false)});document.addEventListener('pointerdown',e=>{if(n.classList.contains('open')&&!n.contains(e.target)&&!t.contains(e.target))set(false,false)})})();</script>
 <dialog id="ispThemeStore" aria-labelledby="tsTitle">
-  <div class="ts-header"><div><h2 id="tsTitle">متجر ثيمات ISP</h2><p>اختر من أكثر من ألف مظهر مجاني، أو صمّم ثيمك الخاص.</p></div><button type="button" class="ts-close" id="tsClose" aria-label="إغلاق متجر الثيمات">×</button></div>
+  <div class="ts-header"><div><h2 id="tsTitle">متجر ثيمات ISP</h2><p>اختر من 24 مظهرًا مجانيًا للمنصّة.</p></div><button type="button" class="ts-close" id="tsClose" aria-label="إغلاق متجر الثيمات">×</button></div>
   <div class="ts-content">
     <div class="ts-current" aria-live="polite"><i aria-hidden="true"></i><strong id="tsCurrent"></strong><small id="tsSaved">اختيارك محفوظ على هذا الجهاز</small></div>
     <div class="ts-tools"><input type="search" class="ts-search" id="tsSearch" aria-label="ابحث عن ثيم" placeholder="ابحث عن لون أو رقم الثيم…"><div class="ts-filters" role="group" aria-label="تصفية الثيمات"><button type="button" data-ts-filter="all" aria-pressed="true">الكل</button><button type="button" data-ts-filter="preset" aria-pressed="false">المختارة</button><button type="button" data-ts-filter="dark" aria-pressed="false">داكنة</button><button type="button" data-ts-filter="light" aria-pressed="false">فاتحة</button></div></div>
-    <div class="ts-caption"><span id="tsCount" aria-live="polite"></span><button type="button" class="ts-custom-toggle" id="tsJump">✦ صمّم ثيمك</button></div>
+    <div class="ts-caption"><span id="tsCount" aria-live="polite"></span></div>
     <div class="ts-grid" id="tsGrid"></div>
-    <div class="ts-pager"><button type="button" id="tsPrev">السابق</button><span id="tsPage"></span><button type="button" id="tsNext">التالي</button></div>
-    <section class="ts-custom" id="tsCustom"><h3>ثيمك الخاص</h3><p>اختر لونك ونمطك، وسنضبط درجات الألوان لتكون القراءة واضحة.</p><div class="ts-custom-form"><label>لونك المفضل<span class="ts-custom-color"><input type="color" id="tsColor" value="#3b82f6"><code id="tsHex" dir="ltr">#3b82f6</code></span></label><label>النمط<select id="tsMode"><option value="night">ليلي</option><option value="vivid">نيون</option><option value="pastel">باستيل</option><option value="paper">ورقي</option></select></label><button type="button" id="tsApply" class="ts-main-button">تطبيق الثيم الخاص</button></div><div class="ts-custom-preview" id="tsCustomPreview" aria-label="معاينة الثيم الخاص"></div></section>
   </div>
   <div class="ts-footer"><small>يمكنك تغيير الثيم في أي وقت.</small><button type="button" id="tsDone" class="ts-main-button">تم</button></div>
 </dialog>
@@ -979,8 +969,8 @@ root.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{
 (()=>{
   'use strict';
   const A=window.ispAppearance;if(!A)return;
-  const $=id=>document.getElementById(id),dialog=$('ispThemeStore'),trigger=$('ispThemeToggle'),grid=$('tsGrid'),search=$('tsSearch'),color=$('tsColor'),mode=$('tsMode'),filters=[...dialog.querySelectorAll('[data-ts-filter]')];
-  let filter='all',page=0;const perPage=24;
+  const $=id=>document.getElementById(id),dialog=$('ispThemeStore'),trigger=$('ispThemeToggle'),grid=$('tsGrid'),search=$('tsSearch'),filters=[...dialog.querySelectorAll('[data-ts-filter]')];
+  let filter='all';
   function preview(t){
     const el=document.createElement('span');el.className='ts-preview';el.setAttribute('aria-hidden','true');
     for(const [name,value] of Object.entries({bg:t.bg,panel:t.panel,primary:t.primary,accent:t.accent,ink:t.ink||t.accent})) el.style.setProperty('--preview-'+name,value);
@@ -989,7 +979,7 @@ root.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{
   }
   function sync(){
     const selected=A.selected();$('tsCurrent').textContent='الثيم الحالي: '+selected.name;
-    let saved=false;try{saved=localStorage.getItem('ispAppearanceV1')===selected.id||(selected.id==='dark'&&!localStorage.getItem('ispAppearanceV1'));if(selected.id==='custom')saved=saved&&JSON.stringify(A.custom())===localStorage.getItem('ispCustomThemeV1')}catch(e){}
+    let saved=false;try{saved=localStorage.getItem('ispAppearanceV1')===selected.id||(selected.id==='dark'&&!localStorage.getItem('ispAppearanceV1'))}catch(e){}
     $('tsSaved').textContent=saved?'اختيارك محفوظ على هذا الجهاز':'تم التطبيق لهذه الجلسة';
     trigger.title='متجر الثيمات: '+selected.name;trigger.setAttribute('aria-label','متجر الثيمات، الحالي: '+selected.name);
     grid.querySelectorAll('[data-ts-id]').forEach(b=>{const active=b.dataset.tsId===selected.id;b.setAttribute('aria-pressed',String(active));b.querySelector('.ts-card-title b').textContent=active?'✓':''});
@@ -1006,25 +996,17 @@ root.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{
       const light=t.mode==='pastel'||t.mode==='paper';
       return (filter==='all'||filter==='preset'&&t.preset||filter==='light'&&light||filter==='dark'&&!light&&t.mode!=='system')&&(!q||normalize(t.name+' '+t.id+' '+t.bg+' '+t.primary).includes(q));
     });
-    const pages=Math.max(1,Math.ceil(items.length/perPage));page=Math.max(0,Math.min(page,pages-1));grid.replaceChildren();
+    grid.replaceChildren();
     if(!items.length){const p=document.createElement('p');p.className='ts-empty';p.textContent='لم نجد ثيماً بهذا البحث. جرّب لونًا أو رقمًا آخر.';grid.append(p)}
-    else for(const t of items.slice(page*perPage,(page+1)*perPage))grid.append(card(t));
-    $('tsCount').textContent=items.length+' ثيم';$('tsPage').textContent=(page+1)+' / '+pages;$('tsPrev').disabled=page===0;$('tsNext').disabled=page>=pages-1;sync();
+    else for(const t of items)grid.append(card(t));
+    $('tsCount').textContent=items.length+' ثيم';sync();
   }
-  function customPreview(){
-    $('tsHex').textContent=color.value;$('tsCustomPreview').replaceChildren(preview(A.customPalette({color:color.value,mode:mode.value})));
-  }
-  trigger.addEventListener('click',()=>{const c=A.custom();color.value=c.color;mode.value=c.mode;customPreview();render();if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');dialog.scrollTop=0;$('tsClose').focus()});
+  trigger.addEventListener('click',()=>{render();if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');dialog.scrollTop=0;$('tsClose').focus()});
   function close(){if(typeof dialog.close==='function')dialog.close();else {dialog.removeAttribute('open');trigger.focus()}}
   $('tsClose').addEventListener('click',close);$('tsDone').addEventListener('click',close);dialog.addEventListener('close',()=>trigger.focus());
   dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
-  search.addEventListener('input',()=>{page=0;render()});
-  filters.forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.tsFilter;page=0;filters.forEach(n=>n.setAttribute('aria-pressed',String(n===b)));render()}));
-  function changePage(delta){page+=delta;render();grid.scrollIntoView({block:'start',behavior:'auto'})}
-  $('tsPrev').addEventListener('click',()=>changePage(-1));$('tsNext').addEventListener('click',()=>changePage(1));
-  $('tsJump').addEventListener('click',()=>{$('tsCustom').scrollIntoView({block:'start',behavior:'auto'});color.focus({preventScroll:true})});
-  color.addEventListener('input',customPreview);mode.addEventListener('change',customPreview);
-  $('tsApply').addEventListener('click',()=>{A.saveCustom({color:color.value,mode:mode.value});sync()});
+  search.addEventListener('input',render);
+  filters.forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.tsFilter;filters.forEach(n=>n.setAttribute('aria-pressed',String(n===b)));render()}));
   sync();
 })();
 </script>
