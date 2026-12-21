@@ -9,7 +9,80 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-<script id="ispThemeBoot">(()=>{const key='ispAppearanceV1',valid=['dark','light','amoled','system','midnight','purple','emerald','gold','crimson','ice'],media=window.matchMedia('(prefers-color-scheme: dark)');let preference='dark';try{const saved=localStorage.getItem(key);if(valid.includes(saved))preference=saved}catch(e){}function apply(){const actual=preference==='system'?(media.matches?'dark':'light'):preference;document.documentElement.dataset.ispTheme=actual;document.documentElement.dataset.ispPreference=preference;document.querySelector('meta[name="theme-color"]').content={dark:'#0b1019',light:'#f2f6fc',amoled:'#000000',midnight:'#060F24',purple:'#10091F',emerald:'#041B17',gold:'#09090B',crimson:'#180609',ice:'#FFFFFF'}[actual];return actual}apply();window.ispAppearance={get:()=>preference,apply,set(value){if(!valid.includes(value))return;preference=value;try{localStorage.setItem(key,value)}catch(e){}apply()}};const change=()=>{if(preference==='system')apply()};if(media.addEventListener)media.addEventListener('change',change);else if(media.addListener)media.addListener(change)})();</script>
+<script id="ispThemeBoot">
+(()=>{
+  'use strict';
+  const key='ispAppearanceV1', customKey='ispCustomThemeV1', media=window.matchMedia('(prefers-color-scheme: dark)');
+  const root=document.documentElement, meta=document.querySelector('meta[name="theme-color"]');
+  const modes=[{id:'night',name:'ليلي',light:false},{id:'vivid',name:'نيون',light:false},{id:'pastel',name:'باستيل',light:true},{id:'paper',name:'ورقي',light:true}];
+  const presets=[
+    ['dark','الأزرق الداكن','night','#0a0f17','#151f2d','#b4cdeb','#edf3fc'],
+    ['light','الوضع الفاتح','pastel','#f2f6fc','#ffffff','#245d9e','#172a43'],
+    ['amoled','الأسود AMOLED','night','#000000','#101722','#a5caff','#eaf2ff'],
+    ['system','حسب مظهر الجهاز','system','#f2f6fc','#162b49','#9dc8ff','#edf3fc'],
+    ['midnight','الأزرق الملكي','night','#060F24','#132B52','#2563EB','#73D1FF'],
+    ['purple','البنفسجي الملكي','night','#10091F','#32165C','#9333EA','#C084FC'],
+    ['emerald','الزمردي','night','#041B17','#064E3B','#10B981','#6EE7B7'],
+    ['gold','الأسود والذهبي','night','#09090B','#27272A','#FFD700','#F5CF91'],
+    ['crimson','الأحمر الداكن','night','#180609','#450A0A','#DC2626','#FB7185'],
+    ['ice','الأبيض والسماوي','pastel','#FFFFFF','#DBEAFE','#0369A1','#102D48']
+  ].map(([id,name,mode,bg,panel,primary,accent])=>({id,name,mode,bg,panel,primary,accent,preset:true}));
+  function hex(h,s,l){
+    h=((h%360)+360)%360;s/=100;l/=100;
+    const a=s*Math.min(l,1-l), f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};
+    return '#'+f(0)+f(8)+f(4);
+  }
+  function hueName(h){return ['أحمر','برتقالي','ذهبي','أخضر ليموني','أخضر','زمردي','فيروزي','سماوي','أزرق','نيلي','بنفسجي','وردي'][Math.floor(((h+15)%360)/30)]}
+  function palette(h,mode,s=76){
+    const vivid=mode==='vivid',light=mode==='pastel'||mode==='paper',paper=mode==='paper';
+    const shade=(sat,l)=>hex(h,sat,l);
+    const bg=shade(light?(paper?12:52):(vivid?48:32),light?(paper?97:95):(vivid?8:10));
+    const panel=shade(light?(paper?10:40):(vivid?42:26),light?99:15);
+    const surface2=shade(light?(paper?14:48):(vivid?55:31),light?90:21);
+    const border=shade(light?28:40,light?76:36);
+    const ink=shade(light?33:30,light?15:96),soft=shade(light?22:28,light?34:78);
+    const accent=shade(Math.max(35,Math.min(95,s)),light?23:(vivid?83:80));
+    const primary=shade(Math.max(42,Math.min(95,s)),light?23:(vivid?76:78));
+    const active=shade(light?49:43,light?86:28), activeBorder=shade(52,light?46:59);
+    return {bg,panel,surface2,border,ink,soft,accent,primary,active,activeBorder,onPrimary:light?'#ffffff':'#101018',light};
+  }
+  function generated(i){const mode=modes[Math.floor(i/250)],h=(i%250)*360/250;return {id:'palette-'+i,name:hueName(h)+' '+mode.name+' · '+String(i+1).padStart(4,'0'),mode:mode.id,...palette(h,mode.id)}}
+  const special=[
+    {id:'ocean',name:'المحيطي | Ocean',h:193,mode:'night'},
+    {id:'cyberpunk',name:'سايبر بانك | Cyberpunk',h:298,mode:'vivid'},
+    {id:'sunset',name:'الغروب | Sunset',h:19,mode:'vivid'},
+    {id:'rose',name:'الوردي | Rose',h:338,mode:'pastel'},
+    {id:'coffee',name:'القهوة | Coffee',h:30,mode:'paper'},
+    {id:'lavender',name:'اللافندر | Lavender',h:262,mode:'pastel'}
+  ].map(t=>({...t,...palette(t.h,t.mode),preset:true}));
+  const catalog=[...presets,...special,...Array.from({length:1000},(_,i)=>generated(i))], byId=new Map(catalog.map(t=>[t.id,t]));
+  let custom={color:'#3b82f6',mode:'night'};
+  function isCustom(v){return v&&/^#[0-9a-f]{6}$/i.test(v.color)&&modes.some(m=>m.id===v.mode)}
+  let preference='dark';
+  try{const stored=JSON.parse(localStorage.getItem(customKey)||'null');if(isCustom(stored))custom=stored;const saved=localStorage.getItem(key);if(byId.has(saved)||saved==='custom')preference=saved}catch(e){}
+  function customPalette(value=custom){
+    const [r,g,b]=value.color.slice(1).match(/../g).map(x=>parseInt(x,16)/255),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;
+    let h=0;if(d) h=60*(max===r?((g-b)/d+6)%6:max===g?(b-r)/d+2:(r-g)/d+4);
+    const s=d?d/(1-Math.abs(2*l-1))*100:0;
+    return {id:'custom',name:'ثيمي الخاص',mode:value.mode,...palette(h,value.mode,s)};
+  }
+  const dynamicKeys=['--bg','--panel','--panel2','--line','--muted','--text','--blue','--blue2','--gold','--isp-surface','--isp-surface2','--isp-inset','--isp-border','--isp-accent','--isp-strong','--isp-soft','--isp-primary','--isp-on-primary','--isp-active','--isp-active-border','--isp-shadow','--isp-top','--isp-note','--isp-success','--isp-error','--isp-book-a','--isp-book-b'];
+  function apply(){
+    const actual=preference==='system'?(media.matches?'dark':'light'):preference;
+    const p=actual==='custom'?customPalette():byId.get(actual);
+    const dynamic=!!(p&&p.surface2);
+    dynamicKeys.forEach(k=>root.style.removeProperty(k));root.style.removeProperty('color-scheme');
+    root.dataset.ispTheme=dynamic?'palette':actual;root.dataset.ispPreference=preference;
+    if(dynamic){
+      const values=[p.bg,p.panel,p.surface2,p.border,p.soft,p.ink,p.accent,p.accent,p.light?'#855110':'#f5cf91',p.panel,p.surface2,p.bg,p.border,p.accent,p.ink,p.soft,p.primary,p.onPrimary,p.active,p.activeBorder,p.light?'0 10px 30px #00000015':'0 10px 30px #0006',p.bg+'f5',p.light?'#166534':'#a7f3d0',p.light?'#dcfce7':'#10382b',p.light?'#9a3412':'#fdba74',p.surface2,p.bg];
+      dynamicKeys.forEach((k,i)=>root.style.setProperty(k,values[i]));root.style.setProperty('color-scheme',p.light?'light':'dark');
+    }
+    if(meta)meta.content=p.bg;return actual;
+  }
+  window.ispAppearance={catalog,modes,get:()=>preference,apply,custom:()=>({...custom}),customPalette,selected:()=>preference==='custom'?customPalette():byId.get(preference),set(value){if(!byId.has(value)&&value!=='custom')return;preference=value;try{localStorage.setItem(key,value)}catch(e){}apply()},saveCustom(value){if(!isCustom(value))return;custom={...value};try{localStorage.setItem(customKey,JSON.stringify(custom))}catch(e){}this.set('custom')}};
+  apply();const change=()=>{if(preference==='system')apply()};if(media.addEventListener)media.addEventListener('change',change);else if(media.addListener)media.addListener(change);
+})();
+</script>
 <style id="ispAppearanceCss">
 
 /* ISP appearance — original mode and optional color palettes. */
@@ -126,18 +199,84 @@ html[data-isp-theme]:not([data-isp-theme="dark"]) .isp-theme-picker{--picker-bg:
 .isp-theme-menu .isp-theme-dot{width:35px;height:23px;border-radius:7px;border-color:var(--picker-border)}
 .isp-theme-menu .isp-theme-group-label{font-size:11px;color:var(--picker-text);opacity:.8;padding:10px 10px 4px;font-weight:600}
 .isp-theme-menu .isp-theme-group-label:not(:first-child){border-top:1px solid var(--picker-border);margin-top:4px}
-html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"]) .brand-mark{background:var(--isp-primary);color:var(--isp-on-primary);box-shadow:var(--isp-shadow)}
-html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"]) .ambient-one{background:var(--isp-primary)}
-html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"]) .ambient-two{background:var(--isp-accent)}
+html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"],[data-isp-theme="palette"]) .brand-mark{background:var(--isp-primary);color:var(--isp-on-primary);box-shadow:var(--isp-shadow)}
+html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"],[data-isp-theme="palette"]) .ambient-one{background:var(--isp-primary)}
+html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"],[data-isp-theme="palette"]) .ambient-two{background:var(--isp-accent)}
 html[data-isp-theme="ice"] .ambient{opacity:.06}
-html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"]) .subject-icon{color:var(--isp-accent)}
-html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"]) .subject-card:after{background:var(--isp-accent);opacity:.08}
-html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"]) .subject-tag{color:var(--isp-note)}
-html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"]) .subject-card.no-book .subject-tag,html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"]) .subject-card.no-book .subject-icon{color:var(--gold)}
-html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"]) .ispExtra button,html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"]) #lab .lab-tabs button:not([aria-pressed=true]){color:var(--isp-strong);background:var(--isp-surface2);border-color:var(--isp-border)}
-html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"]) #planner .pl-meter i{background:linear-gradient(90deg,var(--isp-primary),var(--isp-accent))}
-html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"]) #planner .pl-shell button:focus-visible,html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"]) #planner .pl-shell textarea:focus-visible{outline-color:var(--isp-accent)}
-html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"]) #ispSideClose{border-color:var(--isp-border)}
+html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"],[data-isp-theme="palette"]) .subject-icon{color:var(--isp-accent)}
+html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"],[data-isp-theme="palette"]) .subject-card:after{background:var(--isp-accent);opacity:.08}
+html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"],[data-isp-theme="palette"]) .subject-tag{color:var(--isp-note)}
+html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"],[data-isp-theme="palette"]) .subject-card.no-book .subject-tag,html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"],[data-isp-theme="palette"]) .subject-card.no-book .subject-icon{color:var(--gold)}
+html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"],[data-isp-theme="palette"]) .ispExtra button,html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"],[data-isp-theme="palette"]) #lab .lab-tabs button:not([aria-pressed=true]){color:var(--isp-strong);background:var(--isp-surface2);border-color:var(--isp-border)}
+html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"],[data-isp-theme="palette"]) #planner .pl-meter i{background:linear-gradient(90deg,var(--isp-primary),var(--isp-accent))}
+html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"],[data-isp-theme="palette"]) #planner .pl-shell button:focus-visible,html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"],[data-isp-theme="palette"]) #planner .pl-shell textarea:focus-visible{outline-color:var(--isp-accent)}
+html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="emerald"],[data-isp-theme="gold"],[data-isp-theme="crimson"],[data-isp-theme="ice"],[data-isp-theme="palette"]) #ispSideClose{border-color:var(--isp-border)}
+
+
+/* ISP Theme Studio – scoped UI, independent of course content. */
+.isp-theme-picker .theme-store-trigger{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--picker-border);border-radius:12px;background:var(--picker-bg);color:var(--picker-text);font-family:inherit;font-size:13px;font-weight:600;padding:10px 12px;min-height:42px;cursor:pointer;white-space:nowrap}
+.theme-store-trigger:hover,.theme-store-trigger:focus-visible{outline:2px solid var(--picker-selected);outline-offset:2px}
+@media(max-width:1200px){.theme-store-trigger span{display:none}.isp-theme-picker .theme-store-trigger{padding:9px}}
+#ispThemeStore{--ts-bg:var(--isp-surface,#111925);--ts-inset:var(--isp-inset,#0a101b);--ts-panel:var(--isp-surface2,#18243a);--ts-border:var(--isp-border,#30445e);--ts-text:var(--isp-strong,#edf3fc);--ts-muted:var(--isp-soft,#a4b5ce);--ts-accent:var(--isp-accent,#a9c7ed);--ts-primary:var(--isp-primary,#b4cdeb);--ts-on:var(--isp-on-primary,#111a28);width:min(1000px,calc(100% - 28px));max-height:min(90vh,900px);max-height:min(90dvh,900px);margin:auto;border:1px solid var(--ts-border);border-radius:24px;color:var(--ts-text);background:var(--ts-bg);padding:0;box-shadow:0 35px 100px #0009;overflow:auto;overscroll-behavior:contain;font-family:"IBM Plex Sans Arabic",sans-serif;direction:rtl}
+#ispThemeStore::backdrop{background:#050812b8;backdrop-filter:blur(7px)}
+#ispThemeStore *{box-sizing:border-box}
+#ispThemeStore button,#ispThemeStore input,#ispThemeStore select{font:inherit}
+#ispThemeStore button{cursor:pointer}
+#ispThemeStore button:focus-visible,#ispThemeStore input:focus-visible,#ispThemeStore select:focus-visible{outline:2px solid var(--ts-accent);outline-offset:2px}
+.ts-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:24px 28px 18px;border-bottom:1px solid var(--ts-border);background:var(--ts-bg)}
+.ts-header h2{font-size:clamp(22px,4vw,32px);margin:0;line-height:1.35;letter-spacing:-.5px}
+.ts-header p{font-size:13px;margin:6px 0 0;color:var(--ts-muted)}
+.ts-close{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--ts-border);background:var(--ts-panel);color:var(--ts-text);font-size:24px!important}
+.ts-content{padding:20px 28px}
+.ts-current{display:flex;align-items:center;gap:11px;border:1px solid var(--ts-border);border-radius:14px;background:var(--ts-inset);padding:12px 14px;margin-bottom:18px}
+.ts-current i{width:14px;height:14px;border-radius:50%;background:var(--ts-accent);box-shadow:0 0 10px var(--ts-accent);flex:none}
+.ts-current strong{font-size:14px}
+.ts-current small{color:var(--ts-muted);font-size:12px;margin-inline-start:auto}
+.ts-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.ts-search{flex:1;min-width:180px;height:44px;border:1px solid var(--ts-border);border-radius:12px;background:var(--ts-inset);color:var(--ts-text);padding:0 14px;outline:none}
+.ts-search::placeholder{color:var(--ts-muted)}
+.ts-filters{display:flex;gap:6px;flex-wrap:wrap}
+.ts-filters button,.ts-pager button,.ts-custom-toggle{border:1px solid var(--ts-border);background:var(--ts-panel);color:var(--ts-text);border-radius:10px;padding:9px 13px;font-size:12px!important;min-height:40px}
+.ts-filters button[aria-pressed=true],.ts-main-button{background:var(--ts-primary)!important;color:var(--ts-on)!important;border-color:var(--ts-primary)!important;font-weight:700!important}
+.ts-caption{display:flex;align-items:center;justify-content:space-between;color:var(--ts-muted);margin:14px 1px 10px;font-size:12px;gap:12px}
+.ts-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ts-card{display:block;width:100%;text-align:right;min-width:0;padding:7px;border:1px solid var(--ts-border);border-radius:15px;background:var(--ts-panel);color:var(--ts-text);transition:border-color .15s,transform .15s}
+.ts-card:hover{border-color:var(--ts-accent);transform:translateY(-2px)}
+.ts-card[aria-pressed=true]{border:2px solid var(--ts-accent);padding:6px;box-shadow:0 0 0 2px var(--ts-inset)}
+.ts-preview{height:94px;display:grid;grid-template-columns:24% 1fr;gap:7px;padding:9px;border:1px solid #8884;border-radius:10px;overflow:hidden;background:var(--preview-bg);direction:rtl}
+.ts-preview-side{background:var(--preview-panel);border-radius:6px;padding:6px 4px;display:flex;flex-direction:column;gap:7px}
+.ts-preview-side b{height:8px;width:80%;background:var(--preview-primary);border-radius:3px}
+.ts-preview-side i{height:3px;background:var(--preview-accent);opacity:.65;border-radius:3px}
+.ts-preview-main{display:flex;flex-direction:column;gap:6px;justify-content:center;min-width:0}
+.ts-preview-main b{background:var(--preview-ink);height:7px;width:80%;border-radius:2px}
+.ts-preview-main em{background:var(--preview-accent);height:4px;width:55%;border-radius:2px}
+.ts-preview-boxes{display:flex;gap:4px}
+.ts-preview-boxes i{height:25px;flex:1;border-radius:5px;background:var(--preview-panel);border-top:2px solid var(--preview-accent)}
+.ts-preview-action{height:8px;width:48%;background:var(--preview-primary);border-radius:4px}
+.ts-card-title{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:8px 2px 2px;font-size:12px;min-height:34px;font-weight:600}
+.ts-card-title span{overflow-wrap:anywhere}
+.ts-card-title b{color:var(--ts-accent);flex:none;font-size:16px}
+.ts-swatches{display:flex;gap:5px;padding:2px 2px 5px}
+.ts-swatches i{width:17px;height:14px;border-radius:4px;border:1px solid #8886}
+.ts-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin:20px 0;color:var(--ts-muted);font-size:13px}
+.ts-pager button:disabled{opacity:.4;cursor:not-allowed}
+.ts-custom{border-top:1px solid var(--ts-border);padding:20px 0 0}
+.ts-custom h3{margin:0;font-size:20px}
+.ts-custom p{color:var(--ts-muted);font-size:13px;margin:6px 0 13px}
+.ts-custom-form{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:12px}
+.ts-custom-form label{display:flex;flex-direction:column;gap:7px;color:var(--ts-muted);font-size:12px}
+.ts-custom-form select,.ts-custom-color{height:44px;background:var(--ts-inset);color:var(--ts-text);border:1px solid var(--ts-border);border-radius:10px;padding:7px 9px}
+.ts-custom-color{display:flex;align-items:center;gap:10px}
+.ts-custom-color input{height:30px;width:44px;border:0;padding:0;background:transparent;cursor:pointer}
+.ts-custom-form button{min-height:44px;border-radius:10px;padding:10px 20px;border:1px solid var(--ts-border)}
+.ts-custom-preview{margin-top:12px;max-width:280px}
+.ts-empty{grid-column:1/-1;text-align:center;margin:20px 0;color:var(--ts-muted)}
+.ts-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 28px;border-top:1px solid var(--ts-border);background:var(--ts-bg);position:sticky;bottom:0}
+.ts-footer small{color:var(--ts-muted);font-size:12px}
+.ts-footer button{padding:10px 22px;border-radius:10px;border:1px solid var(--ts-border)}
+@media(max-width:760px){.ts-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ts-header,.ts-content,.ts-footer{padding-inline:16px}.ts-current{flex-wrap:wrap}.ts-current small{margin-inline-start:0}}
+@media(max-width:480px){#ispThemeStore{width:calc(100% - 16px);border-radius:18px}.ts-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ts-preview{height:82px}.ts-custom-form{grid-template-columns:1fr 1fr}.ts-custom-form>button{grid-column:1/-1}.ts-current small{width:100%}.ts-tools{gap:8px}.ts-filters button{padding:8px 10px}.ts-footer{padding-block:10px}}
+@media(prefers-reduced-motion:reduce){.ts-card{transition:none}.ts-card:hover{transform:none}}
 
 /* The science diagrams, colored periodic elements and 3D stages retain their own palettes. */
 
@@ -153,23 +292,9 @@ html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="e
       <a href="#home">الرئيسية</a><a href="#subjects">المواد الدراسية</a><a href="#assistant">اسأل المنصّة</a><a href="#space">الرحلة الفضائية</a><a href="#atlas">أعضاء الإنسان</a><a href="#periodic">الجدول الدوري</a><a href="#drawing">تعليم الرسم</a><a href="#lab">المختبر الافتراضي</a><a href="#planner">منظّم الدراسة</a><a href="#about">عن المنصّة</a>
     </nav>
     <a class="nav-cta" href="#subjects">ابدأ الدراسة <span>↗</span></a>
-    <details class="isp-theme-picker" id="ispThemePicker">
-  <summary id="ispThemeToggle" aria-label="تغيير مظهر المنصّة" title="تغيير المظهر"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 14.1A8.4 8.4 0 0 1 9.9 3.2a9 9 0 1 0 10.9 10.9Z"/></svg></summary>
-  <div class="isp-theme-menu" role="group" aria-label="مظهر المنصّة">
-    <div class="isp-theme-group-label">ثيمات الألوان</div>
-    <button type="button" data-isp-appearance="midnight" aria-pressed="false"><span class="isp-theme-dot" style="background:linear-gradient(90deg,#060F24 0 25%,#132B52 25% 50%,#2563EB 50% 75%,#38BDF8 75% 100%)" aria-hidden="true"></span>الأزرق الملكي</button>
-    <button type="button" data-isp-appearance="purple" aria-pressed="false"><span class="isp-theme-dot" style="background:linear-gradient(90deg,#10091F 0 25%,#32165C 25% 50%,#9333EA 50% 75%,#C084FC 75% 100%)" aria-hidden="true"></span>البنفسجي الملكي</button>
-    <button type="button" data-isp-appearance="emerald" aria-pressed="false"><span class="isp-theme-dot" style="background:linear-gradient(90deg,#041B17 0 25%,#064E3B 25% 50%,#10B981 50% 75%,#6EE7B7 75% 100%)" aria-hidden="true"></span>الزمردي</button>
-    <button type="button" data-isp-appearance="gold" aria-pressed="false"><span class="isp-theme-dot" style="background:linear-gradient(90deg,#09090B 0 25%,#27272A 25% 50%,#B8860B 50% 75%,#FFD700 75% 100%)" aria-hidden="true"></span>الأسود والذهبي</button>
-    <button type="button" data-isp-appearance="crimson" aria-pressed="false"><span class="isp-theme-dot" style="background:linear-gradient(90deg,#180609 0 25%,#450A0A 25% 50%,#DC2626 50% 75%,#FB7185 75% 100%)" aria-hidden="true"></span>الأحمر الداكن</button>
-    <button type="button" data-isp-appearance="ice" aria-pressed="false"><span class="isp-theme-dot" style="background:linear-gradient(90deg,#FFFFFF 0 25%,#DBEAFE 25% 50%,#38BDF8 50% 75%,#0369A1 75% 100%)" aria-hidden="true"></span>الأبيض والسماوي</button>
-    <div class="isp-theme-group-label">الأوضاع الأساسية</div>
-    <button type="button" data-isp-appearance="dark" aria-pressed="true"><span class="isp-theme-dot" style="background:#162b49"></span>الأزرق الداكن</button>
-    <button type="button" data-isp-appearance="light" aria-pressed="false"><span class="isp-theme-dot" style="background:#f2f6fc"></span>الوضع الفاتح</button>
-    <button type="button" data-isp-appearance="amoled" aria-pressed="false"><span class="isp-theme-dot" style="background:#000"></span>الأسود AMOLED</button>
-    <button type="button" data-isp-appearance="system" aria-pressed="false"><span class="isp-theme-dot" style="background:linear-gradient(90deg,#f2f6fc 50%,#162b49 50%)"></span>حسب مظهر الجهاز</button>
-  </div>
-</details>
+    <div class="isp-theme-picker" id="ispThemePicker">
+  <button type="button" id="ispThemeToggle" class="theme-store-trigger" title="متجر الثيمات" aria-label="فتح متجر الثيمات" aria-haspopup="dialog" aria-controls="ispThemeStore"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a1.7 1.7 0 0 0 1.2-2.9 1.7 1.7 0 0 1 1.2-2.9H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg><span>الثيمات</span></button>
+</div>
     <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">☰</button>
   </header>
 
@@ -838,6 +963,70 @@ root.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{
 <button id="ispSideToggle" type="button" aria-label="فتح قائمة الأقسام" aria-controls="ispSideNav" aria-expanded="false">☰</button>
 <nav id="ispSideNav" aria-label="قائمة الأقسام" inert><div style="display:flex;justify-content:space-between;align-items:center"><strong>أقسام المنصّة</strong><button id="ispSideClose" type="button" aria-label="إغلاق القائمة">×</button></div><a href="#home">الرئيسية</a><a href="#subjects">المواد الدراسية</a><a href="#assistant">اسأل المنصّة</a><a href="#space">الرحلة الفضائية</a><a href="#atlas">أعضاء الإنسان</a><a href="#periodic">الجدول الدوري</a><a href="#drawing">تعليم الرسم</a><a href="#lab">المختبر الافتراضي</a><a href="#planner">منظّم الدراسة</a><a href="#about">عن المنصّة</a></nav>
 <script>(()=>{const t=document.getElementById('ispSideToggle'),n=document.getElementById('ispSideNav'),c=document.getElementById('ispSideClose');function set(open,focus=true){n.classList.toggle('open',open);n.inert=!open;t.setAttribute('aria-expanded',String(open));if(focus)(open?c:t).focus()}t.addEventListener('click',()=>set(!n.classList.contains('open')));c.addEventListener('click',()=>set(false));n.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>set(false,false)));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&n.classList.contains('open'))set(false)});document.addEventListener('pointerdown',e=>{if(n.classList.contains('open')&&!n.contains(e.target)&&!t.contains(e.target))set(false,false)})})();</script>
-<script id="ispThemeUI">(()=>{const picker=document.getElementById('ispThemePicker'),toggle=document.getElementById('ispThemeToggle'),buttons=[...picker.querySelectorAll('[data-isp-appearance]')],appearance=window.ispAppearance;if(!appearance)return;const labels={dark:'الأزرق الداكن',light:'الوضع الفاتح',amoled:'الأسود AMOLED',system:'حسب مظهر الجهاز',midnight:'الأزرق الملكي',purple:'البنفسجي الملكي',emerald:'الزمردي',gold:'الأسود والذهبي',crimson:'الأحمر الداكن',ice:'الأبيض والسماوي'};const paths={dark:'<path d="M20.8 14.1A8.4 8.4 0 0 1 9.9 3.2a9 9 0 1 0 10.9 10.9Z"/>',light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',amoled:'<circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="M12 3a9 9 0 0 1 0 18" stroke="currentColor"/>',system:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>'};function sync(){const value=appearance.get();for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.ispAppearance===value));toggle.setAttribute('aria-label','تغيير مظهر المنصّة: '+labels[value]);toggle.title=labels[value];toggle.querySelector('svg').innerHTML=paths[value]||'<path d="M12 3a9 9 0 1 0 0 18h1.2a1.7 1.7 0 0 0 1.2-2.9 1.7 1.7 0 0 1 1.2-2.9H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>'}for(const b of buttons)b.addEventListener('click',()=>{appearance.set(b.dataset.ispAppearance);sync();picker.open=false;toggle.focus()});document.addEventListener('pointerdown',e=>{if(picker.open&&!picker.contains(e.target))picker.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&picker.open){picker.open=false;toggle.focus()}});sync()})();</script>
+<dialog id="ispThemeStore" aria-labelledby="tsTitle">
+  <div class="ts-header"><div><h2 id="tsTitle">متجر ثيمات ISP</h2><p>اختر من أكثر من ألف مظهر مجاني، أو صمّم ثيمك الخاص.</p></div><button type="button" class="ts-close" id="tsClose" aria-label="إغلاق متجر الثيمات">×</button></div>
+  <div class="ts-content">
+    <div class="ts-current" aria-live="polite"><i aria-hidden="true"></i><strong id="tsCurrent"></strong><small id="tsSaved">اختيارك محفوظ على هذا الجهاز</small></div>
+    <div class="ts-tools"><input type="search" class="ts-search" id="tsSearch" aria-label="ابحث عن ثيم" placeholder="ابحث عن لون أو رقم الثيم…"><div class="ts-filters" role="group" aria-label="تصفية الثيمات"><button type="button" data-ts-filter="all" aria-pressed="true">الكل</button><button type="button" data-ts-filter="preset" aria-pressed="false">المختارة</button><button type="button" data-ts-filter="dark" aria-pressed="false">داكنة</button><button type="button" data-ts-filter="light" aria-pressed="false">فاتحة</button></div></div>
+    <div class="ts-caption"><span id="tsCount" aria-live="polite"></span><button type="button" class="ts-custom-toggle" id="tsJump">✦ صمّم ثيمك</button></div>
+    <div class="ts-grid" id="tsGrid"></div>
+    <div class="ts-pager"><button type="button" id="tsPrev">السابق</button><span id="tsPage"></span><button type="button" id="tsNext">التالي</button></div>
+    <section class="ts-custom" id="tsCustom"><h3>ثيمك الخاص</h3><p>اختر لونك ونمطك، وسنضبط درجات الألوان لتكون القراءة واضحة.</p><div class="ts-custom-form"><label>لونك المفضل<span class="ts-custom-color"><input type="color" id="tsColor" value="#3b82f6"><code id="tsHex" dir="ltr">#3b82f6</code></span></label><label>النمط<select id="tsMode"><option value="night">ليلي</option><option value="vivid">نيون</option><option value="pastel">باستيل</option><option value="paper">ورقي</option></select></label><button type="button" id="tsApply" class="ts-main-button">تطبيق الثيم الخاص</button></div><div class="ts-custom-preview" id="tsCustomPreview" aria-label="معاينة الثيم الخاص"></div></section>
+  </div>
+  <div class="ts-footer"><small>يمكنك تغيير الثيم في أي وقت.</small><button type="button" id="tsDone" class="ts-main-button">تم</button></div>
+</dialog>
+<script id="ispThemeUI">
+(()=>{
+  'use strict';
+  const A=window.ispAppearance;if(!A)return;
+  const $=id=>document.getElementById(id),dialog=$('ispThemeStore'),trigger=$('ispThemeToggle'),grid=$('tsGrid'),search=$('tsSearch'),color=$('tsColor'),mode=$('tsMode'),filters=[...dialog.querySelectorAll('[data-ts-filter]')];
+  let filter='all',page=0;const perPage=24;
+  function preview(t){
+    const el=document.createElement('span');el.className='ts-preview';el.setAttribute('aria-hidden','true');
+    for(const [name,value] of Object.entries({bg:t.bg,panel:t.panel,primary:t.primary,accent:t.accent,ink:t.ink||t.accent})) el.style.setProperty('--preview-'+name,value);
+    el.innerHTML='<span class="ts-preview-side"><b></b><i></i><i></i><i></i></span><span class="ts-preview-main"><b></b><em></em><span class="ts-preview-boxes"><i></i><i></i><i></i></span><span class="ts-preview-action"></span></span>';
+    return el;
+  }
+  function sync(){
+    const selected=A.selected();$('tsCurrent').textContent='الثيم الحالي: '+selected.name;
+    let saved=false;try{saved=localStorage.getItem('ispAppearanceV1')===selected.id||(selected.id==='dark'&&!localStorage.getItem('ispAppearanceV1'));if(selected.id==='custom')saved=saved&&JSON.stringify(A.custom())===localStorage.getItem('ispCustomThemeV1')}catch(e){}
+    $('tsSaved').textContent=saved?'اختيارك محفوظ على هذا الجهاز':'تم التطبيق لهذه الجلسة';
+    trigger.title='متجر الثيمات: '+selected.name;trigger.setAttribute('aria-label','متجر الثيمات، الحالي: '+selected.name);
+    grid.querySelectorAll('[data-ts-id]').forEach(b=>{const active=b.dataset.tsId===selected.id;b.setAttribute('aria-pressed',String(active));b.querySelector('.ts-card-title b').textContent=active?'✓':''});
+  }
+  function card(t){
+    const b=document.createElement('button');b.type='button';b.className='ts-card';b.dataset.tsId=t.id;b.setAttribute('aria-pressed',String(A.get()===t.id));b.append(preview(t));
+    const title=document.createElement('span');title.className='ts-card-title';const label=document.createElement('span');label.textContent=t.name;const check=document.createElement('b');check.setAttribute('aria-hidden','true');title.append(label,check);b.append(title);
+    const swatches=document.createElement('span');swatches.className='ts-swatches';swatches.setAttribute('aria-hidden','true');for(const c of [t.bg,t.panel,t.primary,t.accent]){const i=document.createElement('i');i.style.background=c;swatches.append(i)}b.append(swatches);
+    b.addEventListener('click',()=>{A.set(t.id);sync()});return b;
+  }
+  function normalize(s){return s.toLowerCase().trim().replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[إأآ]/g,'ا').replace(/ى/g,'ي')}
+  function render(){
+    const q=normalize(search.value), items=A.catalog.filter(t=>{
+      const light=t.mode==='pastel'||t.mode==='paper';
+      return (filter==='all'||filter==='preset'&&t.preset||filter==='light'&&light||filter==='dark'&&!light&&t.mode!=='system')&&(!q||normalize(t.name+' '+t.id+' '+t.bg+' '+t.primary).includes(q));
+    });
+    const pages=Math.max(1,Math.ceil(items.length/perPage));page=Math.max(0,Math.min(page,pages-1));grid.replaceChildren();
+    if(!items.length){const p=document.createElement('p');p.className='ts-empty';p.textContent='لم نجد ثيماً بهذا البحث. جرّب لونًا أو رقمًا آخر.';grid.append(p)}
+    else for(const t of items.slice(page*perPage,(page+1)*perPage))grid.append(card(t));
+    $('tsCount').textContent=items.length+' ثيم';$('tsPage').textContent=(page+1)+' / '+pages;$('tsPrev').disabled=page===0;$('tsNext').disabled=page>=pages-1;sync();
+  }
+  function customPreview(){
+    $('tsHex').textContent=color.value;$('tsCustomPreview').replaceChildren(preview(A.customPalette({color:color.value,mode:mode.value})));
+  }
+  trigger.addEventListener('click',()=>{const c=A.custom();color.value=c.color;mode.value=c.mode;customPreview();render();if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');dialog.scrollTop=0;$('tsClose').focus()});
+  function close(){if(typeof dialog.close==='function')dialog.close();else {dialog.removeAttribute('open');trigger.focus()}}
+  $('tsClose').addEventListener('click',close);$('tsDone').addEventListener('click',close);dialog.addEventListener('close',()=>trigger.focus());
+  dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
+  search.addEventListener('input',()=>{page=0;render()});
+  filters.forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.tsFilter;page=0;filters.forEach(n=>n.setAttribute('aria-pressed',String(n===b)));render()}));
+  function changePage(delta){page+=delta;render();grid.scrollIntoView({block:'start',behavior:'auto'})}
+  $('tsPrev').addEventListener('click',()=>changePage(-1));$('tsNext').addEventListener('click',()=>changePage(1));
+  $('tsJump').addEventListener('click',()=>{$('tsCustom').scrollIntoView({block:'start',behavior:'auto'});color.focus({preventScroll:true})});
+  color.addEventListener('input',customPreview);mode.addEventListener('change',customPreview);
+  $('tsApply').addEventListener('click',()=>{A.saveCustom({color:color.value,mode:mode.value});sync()});
+  sync();
+})();
+</script>
 </body>
 </html>
