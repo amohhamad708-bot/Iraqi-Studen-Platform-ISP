@@ -1,0 +1,78 @@
+/* ISP Winter Wonderland — motion without changing the study layout. */
+.v2-team{grid-template-columns:minmax(0,1fr)}
+.motion-settings{margin-top:16px}.motion-choices{display:flex;flex-wrap:wrap;gap:7px;margin-inline-start:auto}
+.motion-choices button{font-family:inherit;font-size:14px;font-weight:600;padding:9px 14px;border:1px solid var(--v2-line);border-radius:10px;background:var(--v2-panel2);color:var(--v2-ink);cursor:pointer}
+.motion-choices button[aria-pressed="true"]{color:var(--v2-on);background:var(--v2-primary);border-color:var(--v2-primary)}
+.motion-choices button:focus-visible,.winter-surprise:focus-visible,.winter-santa:focus-visible{outline:2px solid var(--v2-accent);outline-offset:4px}
+@keyframes ispEnter{0%{opacity:0;transform:translateY(22px) scale(.975)}100%{opacity:1;transform:none}}
+@keyframes ispHeader{0%{opacity:0;translate:0 -14px}100%{opacity:1;translate:0 0}}
+@keyframes ispPop{0%{opacity:0;scale:.9}70%{opacity:1;scale:1.025}100%{opacity:1;scale:1}}
+@keyframes ispSlide{from{opacity:0;translate:100% 0}to{opacity:1;translate:0 0}}
+@keyframes ispWiggle{0%,100%{rotate:0deg}30%{rotate:-8deg}65%{rotate:8deg}}
+@keyframes ispFloat{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@keyframes ispGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.24)}}
+html:not([data-isp-motion="off"]) .v2-topbar{animation:ispHeader .65s ease-out both}
+html:not([data-isp-motion="off"]) .motion-enter{animation:ispEnter .66s cubic-bezier(.16,1,.3,1) var(--enter-delay,0ms) both}
+html:not([data-isp-motion="off"]) dialog[open]:not(.v2-drawer){animation:ispPop .38s cubic-bezier(.17,1,.3,1) both}
+html:not([data-isp-motion="off"]) .v2-drawer[open]{animation:ispSlide .36s cubic-bezier(.2,.8,.3,1) both}
+html:not([data-isp-motion="off"]) .v2-drawer[open] nav a{animation:ispEnter .45s cubic-bezier(.2,.8,.3,1) both}
+.v2-drawer nav a:nth-child(2){animation-delay:.05s!important}.v2-drawer nav a:nth-child(3){animation-delay:.1s!important}.v2-drawer nav a:nth-child(4){animation-delay:.15s!important}.v2-drawer nav a:nth-child(5){animation-delay:.2s!important}.v2-drawer nav a:nth-child(6){animation-delay:.25s!important}
+html:not([data-isp-motion="off"]) :is(.v2-card,.subject-card,.btn,.v2-menu,.v2-back,.theme-store-trigger,.motion-choices button){transition:transform .23s cubic-bezier(.2,.8,.2,1),background .2s,border-color .2s,box-shadow .25s,filter .25s}
+html:not([data-isp-motion="off"]) :is(.v2-card,.subject-card,.btn,.v2-menu,.v2-back,.theme-store-trigger,.motion-choices button):active{transform:scale(.96)}
+@media(hover:hover){html:not([data-isp-motion="off"]) :is(.v2-card,.subject-card):hover{transform:translateY(-6px) scale(1.015);box-shadow:0 20px 35px #0003}html:not([data-isp-motion="off"]) .v2-card:hover .v2-card-icon{animation:ispWiggle .5s ease}}
+/* All seasonal surprises are behind or outside interactive controls. */
+.winter-fall,.winter-fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:11;isolation:isolate}
+.winter-fx{z-index:1001}
+.winter-particle{position:absolute;top:-55px;left:var(--x);font:var(--size)/1 system-ui,sans-serif;opacity:var(--opacity);text-shadow:0 0 11px #ffdeaa66;animation:winterFall var(--duration) var(--delay) linear infinite;pointer-events:none}
+@keyframes winterFall{0%{transform:translate3d(0,-3vh,0) rotate(var(--angle))}45%{transform:translate3d(var(--sway),52vh,0) rotate(calc(var(--angle) + 180deg))}100%{transform:translate3d(var(--drift),calc(100vh + 85px),0) rotate(calc(var(--angle) + 360deg))}}
+.winter-aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.46}
+.winter-aurora::before,.winter-aurora::after{content:"";position:absolute;inset:-45% -25% 35%;background:radial-gradient(ellipse at 25% 58%,#8ae6bb33,transparent 38%),radial-gradient(ellipse at 65% 45%,#c13c4833,transparent 39%),radial-gradient(ellipse at 80% 60%,#e9c47f22,transparent 43%);animation:winterAurora 16s ease-in-out infinite alternate;transform-origin:50% 0}
+.winter-aurora::after{animation-duration:23s;animation-direction:alternate-reverse;opacity:.65}
+@keyframes winterAurora{from{transform:translate3d(-5%,0,0) rotate(-7deg)}to{transform:translate3d(7%,12%,0) rotate(7deg)}}
+html[data-isp-preference="christmas"]:not([data-isp-motion="off"]) :is(.xmas-tree strong,.book-symbol,.xmas-banner-mark){animation:ispGlow 2s ease-in-out infinite}
+html[data-isp-preference="christmas"][data-isp-motion="max"] .v2-hero .glass-card{animation:ispFloat 4.5s ease-in-out infinite}
+html[data-isp-preference="christmas"][data-isp-motion="max"] .v2-hero .xmas-tree{animation:ispFloat 5s .2s ease-in-out infinite}
+html[data-isp-preference="christmas"][data-isp-motion="max"] .v2-hero .xmas-gift{animation:ispFloat 3s .2s ease-in-out infinite}
+html[data-isp-preference="christmas"][data-isp-motion="max"] .v2-hero .xmas-gift.second{animation-delay:1.2s}
+html[data-isp-preference="christmas"][data-isp-motion="max"] .hero h1::after{animation:ispWiggle 3.8s ease-in-out infinite}
+html[data-isp-preference="christmas"][data-isp-motion="max"] .xmas-intro-logo{animation:ispFloat 2s ease-in-out infinite}
+html[data-isp-preference="christmas"] .xmas-intro h2{background:linear-gradient(95deg,#fff6d9 16%,#e7bd6f 41%,#fffdf1 53%,#f4cb79 67%,#fff6d9 85%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:winterShine 2.8s linear infinite}
+@keyframes winterShine{from{background-position:200% center}to{background-position:0 center}}
+.winter-surprise{flex:none;display:grid;place-items:center;background:#a92a43;border:1px solid #edc27999;box-shadow:0 3px 12px #0003;border-radius:12px;width:45px;height:45px;font:24px/1 system-ui;cursor:pointer;margin-inline-start:5px}
+html:not([data-isp-motion="off"]) .winter-surprise{animation:ispWiggle 2.8s ease-in-out infinite}
+.winter-santa{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:0;z-index:1100;width:130px;height:151px;border:0;background:none;cursor:pointer;transform:translateY(110%) rotate(-9deg);transition:transform .62s cubic-bezier(.14,.9,.22,1.25);pointer-events:none;padding:0;isolation:isolate}
+.winter-santa.is-peeking{transform:translateY(7px) rotate(-6deg);pointer-events:auto}
+.winter-santa:not(.is-peeking):focus-visible{transform:translateY(7px);pointer-events:auto}
+.santa-head{position:absolute;left:14px;bottom:5px;width:104px;height:109px;border-radius:48% 48% 52% 52%;background:linear-gradient(135deg,#ffe1b7,#e9a77f);box-shadow:0 10px 25px #0007}
+.santa-beard{position:absolute;left:-6px;right:-6px;bottom:-12px;height:68px;border-radius:42% 42% 53% 53%;background:radial-gradient(circle at 23% 12%,white 0 18%,transparent 19%),radial-gradient(circle at 77% 12%,white 0 18%,transparent 19%),linear-gradient(145deg,#fff,#dbdfdc);box-shadow:inset 0 -4px 8px #b9c4c44a}
+.santa-hat{position:absolute;left:-4px;right:-5px;top:-34px;height:52px;border-radius:70% 95% 12% 12%;background:linear-gradient(140deg,#ff7882,#c0233c 53%,#83182d);rotate:-9deg;box-shadow:0 5px 8px #0003}
+.santa-hat::before{content:"";position:absolute;left:-4px;right:-4px;bottom:-7px;height:18px;border-radius:13px;background:#fff9ef;box-shadow:0 3px 5px #0002}
+.santa-hat::after{content:"";position:absolute;right:-8px;top:-7px;width:24px;height:24px;border-radius:50%;background:#fff9ed;box-shadow:0 3px 5px #0003}
+.santa-eyes{position:absolute;left:24px;right:24px;top:31px;display:flex;justify-content:space-between}
+.santa-eyes i{width:9px;height:14px;background:#2d2524;border-radius:50%;box-shadow:0 -9px 0 -1px #faf5eb;animation:santaBlink 4s infinite}
+@keyframes santaBlink{0%,45%,50%,100%{scale:1 1}47%,48%{scale:1 .12}}
+.santa-nose{position:absolute;top:45px;left:41px;width:23px;height:21px;border-radius:50%;background:#ee917f;box-shadow:0 2px 5px #9d4a4a33;z-index:3}
+.santa-cheeks{position:absolute;top:46px;left:9px;width:16px;height:11px;border-radius:50%;background:#f09c8a;box-shadow:71px 0 #f09c8a}
+.santa-mouth{position:absolute;top:67px;left:42px;width:21px;height:11px;border-radius:0 0 15px 15px;background:#632f37;z-index:1}
+.santa-moustache{position:absolute;top:57px;left:23px;width:31px;height:15px;background:#fff;border-radius:80% 10% 70% 40%;rotate:-16deg;z-index:2}
+.santa-moustache::after{content:"";position:absolute;left:26px;top:7px;width:31px;height:15px;background:#fff;border-radius:10% 80% 40% 70%;rotate:32deg}
+.santa-wave{position:absolute;right:-4px;bottom:24px;font-size:32px;rotate:-20deg;transform-origin:50% 80%;animation:santaWave .62s ease-in-out infinite alternate}
+@keyframes santaWave{to{rotate:22deg}}
+.winter-santa.is-waving .santa-head{animation:ispWiggle .55s ease-in-out}
+.winter-santa::after{content:"HO HO HO!";position:absolute;bottom:125px;right:0;background:#fff2ce;color:#183d31;border:1px solid #e9c46c;padding:7px 10px;border-radius:10px 10px 0 10px;white-space:nowrap;font:800 12px system-ui;box-shadow:0 6px 15px #0004;opacity:0;scale:.7;transition:opacity .3s,scale .3s}
+.winter-santa.is-peeking::after{opacity:1;scale:1}
+.winter-sleigh{position:fixed;top:20%;left:0;z-index:14;pointer-events:none;font-size:clamp(29px,5vw,50px);white-space:nowrap;direction:ltr;text-shadow:0 0 15px #ffdc89;animation:winterSleigh 8s linear both}
+@keyframes winterSleigh{0%{transform:translate3d(-300px,0,0) rotate(-8deg);opacity:0}10%{opacity:.95}60%{transform:translate3d(62vw,-6vh,0) rotate(-4deg)}90%{opacity:1}100%{transform:translate3d(calc(100vw + 300px),-9vh,0) rotate(-6deg);opacity:0}}
+.winter-star{position:absolute;left:var(--x);top:var(--y);font-size:35px;color:#ffe6a6;filter:drop-shadow(0 0 7px #ffdf8c);animation:winterStar 1.4s ease-out both}
+.winter-star::after{content:"";width:120px;height:3px;background:linear-gradient(90deg,transparent,#ffd678);position:absolute;right:80%;top:50%;rotate:-16deg;transform-origin:right center}
+@keyframes winterStar{0%{opacity:0;transform:translate(-130px,-55px) scale(.5)}15%{opacity:1}100%{opacity:0;transform:translate(260px,65px) scale(.8)}}
+.winter-burst{position:absolute;left:var(--x);top:var(--y);font-size:var(--size);color:var(--color);line-height:1;filter:drop-shadow(0 0 5px #eabd77);animation:winterBurst var(--duration) cubic-bezier(.12,.75,.28,1) both}
+@keyframes winterBurst{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}75%{opacity:.95}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--spin)) scale(.7);opacity:0}}
+.winter-banner-pop{animation:ispPop .55s ease-out}
+html[data-isp-motion="normal"] .winter-particle:nth-child(n+18){display:none}
+html[data-isp-motion="off"] :is(.winter-fall,.winter-fx,.winter-aurora,.winter-santa,.winter-sleigh,.xmas-snow){display:none!important}
+html[data-isp-motion="off"] :is(.xmas-lights i,.xmas-intro h2,.xmas-intro-inner,.xmas-intro::before,.xmas-intro::after){animation:none!important}
+html[data-isp-motion="off"] .winter-surprise{display:none}
+html[data-isp-motion="off"] .motion-enter{animation:none!important}
+@media(max-width:650px){.winter-surprise{width:38px;height:38px;font-size:20px}.winter-particle:nth-child(n+38){display:none}.winter-santa{width:115px;height:135px;scale:.83;transform-origin:100% 100%}.motion-choices{width:100%;margin:0}.motion-choices button{flex:1}}
+@media(prefers-reduced-motion:reduce){html .motion-enter,html .v2-topbar,html dialog[open],html .v2-drawer[open] nav a,html .xmas-intro h2{animation:none!important}html :is(.winter-fall,.winter-fx,.winter-aurora,.winter-santa,.winter-sleigh,.winter-surprise){display:none!important}html[data-isp-preference="christmas"] :is(.v2-hero .glass-card,.v2-hero .xmas-tree,.v2-hero .xmas-gift,.hero h1::after,.xmas-tree strong,.book-symbol,.xmas-banner-mark){animation:none!important}}
