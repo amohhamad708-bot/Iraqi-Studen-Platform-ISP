@@ -14,15 +14,29 @@
   for(let i=0;i<40;i++){const flake=node('i','',i%5===0?'❄':'•');const rand=(min,max)=>min+Math.random()*(max-min);const duration=rand(12,25);for(const [k,v] of Object.entries({x:rand(0,100)+'%',size:rand(7,19)+'px',opacity:rand(.2,.55).toFixed(2),duration:duration+'s',delay:-rand(0,duration)+'s',drift:rand(-65,65)+'px'}))flake.style.setProperty('--'+k,v);snow.append(flake)}
   document.body.append(snow);
   const play=node('button','isp-xmas-only xmas-music','<span class="xmas-music-glyph" aria-hidden="true">♫</span><span>تشغيل موسيقى الكريسماس</span>');play.type='button';play.setAttribute('aria-pressed','false');document.body.append(play);
-  const label=play.lastElementChild, glyph=play.firstElementChild, audio=new Audio();audio.loop=true;audio.volume=.55;audio.preload='none';
-  // The source is assigned without autoplay; play() stays in the user gesture.
+  const label=play.lastElementChild, glyph=play.firstElementChild, audio=new Audio();
+  audio.loop=true;audio.volume=.55;audio.preload='none';
   audio.src=new URL('christmas.mp3?v=1',document.baseURI).href;
-  function updateButton(message){const playing=!audio.paused&&!audio.ended;play.setAttribute('aria-pressed',String(playing));label.textContent=message||(playing?'إيقاف موسيقى الكريسماس':'تشغيل موسيقى الكريسماس');glyph.textContent=playing?'Ⅱ':'♫'}
-  audio.addEventListener('playing',()=>updateButton());audio.addEventListener('pause',()=>updateButton());audio.addEventListener('error',()=>updateButton('تعذر التشغيل — حاول مجدداً'));
+  let wantsMusic=false,request=0;
+  function updateButton(message){
+    play.setAttribute('aria-pressed',String(wantsMusic));
+    label.textContent=message||(wantsMusic?'إيقاف موسيقى الكريسماس':'تشغيل موسيقى الكريسماس');
+    glyph.textContent=wantsMusic?'Ⅱ':'♫';
+  }
+  function stopMusic(){
+    wantsMusic=false;request++;audio.pause();
+    try{audio.currentTime=0}catch{}
+    updateButton();
+  }
+  audio.addEventListener('playing',()=>{if(!wantsMusic||!active())audio.pause();else updateButton()});
+  audio.addEventListener('error',()=>{if(wantsMusic){stopMusic();updateButton('تعذر التشغيل — حاول مجدداً')}});
   play.addEventListener('click',()=>{
     if(!active())return;
-    if(!audio.paused){audio.pause();return}
-    audio.play().then(()=>{if(!active())audio.pause()}).catch(()=>{if(active())updateButton('تعذر التشغيل — حاول مجدداً')});
+    if(wantsMusic){stopMusic();return}
+    wantsMusic=true;const id=++request;updateButton();
+    try{Promise.resolve(audio.play()).then(()=>{if(!wantsMusic||!active())audio.pause()}).catch(()=>{
+      if(id===request){stopMusic();if(active())updateButton('تعذر التشغيل — حاول مجدداً')}
+    })}catch{if(id===request){stopMusic();updateButton('تعذر التشغيل — حاول مجدداً')}}
   });
   const intro=node('div','isp-xmas-only xmas-intro','<div class="xmas-intro-inner"><div class="xmas-intro-logo" aria-hidden="true">ISP<i class="xmas-hat"></i></div><h2 dir="ltr">Merry Christmas</h2><p>عيد ميلاد مجيد وعام جديد سعيد</p><small>IRAQI STUDENT PLATFORM</small></div><button type="button" class="xmas-skip">تخطي المقدّمة</button>');
   intro.append(snow.cloneNode(true));intro.hidden=true;intro.setAttribute('aria-label','تهنئة الكريسماس');document.body.append(intro);
@@ -31,7 +45,7 @@
   intro.querySelector('button').addEventListener('click',closeIntro);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!intro.hidden)closeIntro()});
   function openIntro(){
-    if(!active()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    if(!active()||root.dataset.ispMotion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     clearTimeout(timer);clearTimeout(exitTimer);intro.classList.remove('xmas-exit');intro.hidden=false;timer=setTimeout(closeIntro,2600);
   }
   let wasActive=active();
@@ -40,6 +54,7 @@
     const current=active();
     if(current===wasActive)return;
     wasActive=current;
-    if(!current){audio.pause();closeIntro();updateButton()}
+    if(!current){stopMusic();closeIntro()}
   }).observe(root,{attributes:true,attributeFilter:['data-isp-preference']});
+  document.addEventListener('isp:motionchange',()=>{if(root.dataset.ispMotion==='off')closeIntro()});
 })();

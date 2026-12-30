@@ -76,3 +76,16 @@ html[data-isp-motion="off"] .winter-surprise{display:none}
 html[data-isp-motion="off"] .motion-enter{animation:none!important}
 @media(max-width:650px){.winter-surprise{width:38px;height:38px;font-size:20px}.winter-particle:nth-child(n+38){display:none}.winter-santa{width:115px;height:135px;scale:.83;transform-origin:100% 100%}.motion-choices{width:100%;margin:0}.motion-choices button{flex:1}}
 @media(prefers-reduced-motion:reduce){html .motion-enter,html .v2-topbar,html dialog[open],html .v2-drawer[open] nav a,html .xmas-intro h2{animation:none!important}html :is(.winter-fall,.winter-fx,.winter-aurora,.winter-santa,.winter-sleigh,.winter-surprise){display:none!important}html[data-isp-preference="christmas"] :is(.v2-hero .glass-card,.v2-hero .xmas-tree,.v2-hero .xmas-gift,.hero h1::after,.xmas-tree strong,.book-symbol,.xmas-banner-mark){animation:none!important}}
+
+/* Immediate, persistent motion shutdown — higher specificity than festive display rules. */
+html[data-isp-motion="off"][data-isp-preference="christmas"] :is(.winter-fall,.winter-fx,.winter-aurora,.winter-santa,.winter-sleigh,.xmas-snow).isp-xmas-only,
+html[data-isp-motion="off"] :is(.winter-fall,.winter-fx,.winter-aurora,.winter-santa,.winter-sleigh,.xmas-snow)[hidden]{display:none!important}
+html[data-isp-motion="off"] body :is(.xmas-lights i,.xmas-intro,.xmas-intro-inner,.xmas-intro h2,.xmas-tree,.xmas-tree strong,.xmas-gift,.xmas-banner-mark,.glass-card,.book-symbol,.orbit,.pulse,.winter-particle,.winter-burst){animation:none!important;transition:none!important}
+html[data-isp-motion="off"] body :is(.hero h1,.xmas-intro)::before,
+html[data-isp-motion="off"] body :is(.hero h1,.xmas-intro)::after{animation:none!important;transition:none!important}
+html[data-isp-motion="off"] body :is(.v2-card,.subject-card,.btn,.v2-menu,.v2-back,.theme-store-trigger,.motion-choices button){transition:none!important}
+html[data-isp-motion="off"] .v2-card:hover{transform:none}
+.winter-motion-toggle{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 53px);z-index:1002;border:1px solid #e3ba7169;border-radius:100px;background:#15352d;color:#ffeed0;box-shadow:0 5px 18px #0005;cursor:pointer;padding:9px 13px;font:600 12px "IBM Plex Sans Arabic",sans-serif;touch-action:manipulation}
+.winter-motion-toggle:focus-visible{outline:2px solid #f6d68d;outline-offset:3px}
+.winter-motion-toggle[aria-pressed="false"]{background:#49302c;color:#fff1d7}
+@media(prefers-reduced-motion:reduce){html[data-isp-preference="christmas"] :is(.winter-fall,.winter-fx,.winter-aurora,.winter-santa,.winter-sleigh,.xmas-snow).isp-xmas-only{display:none!important}}

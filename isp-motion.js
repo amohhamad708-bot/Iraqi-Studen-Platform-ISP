@@ -62,7 +62,13 @@
     }
   }
   function scheduleSky(first=false){clearTimeout(skyTimer);if(!festive())return;skyTimer=setTimeout(()=>{skyEvent();scheduleSky();},first?18000:rand(24000,48000));}
-  function syncSeason(){clearEvents();if(festive()){schedulePeek(true);scheduleSky(true);}}
+  function syncSeason(){
+    clearEvents();
+    // Explicitly hide every animated layer: the Christmas display rules cannot override [hidden].
+    const hide=!enabled()||document.hidden;
+    [aurora,fall,fx,...document.querySelectorAll('.xmas-snow')].forEach(el=>{el.hidden=hide;});
+    if(festive()){schedulePeek(true);scheduleSky(true);}
+  }
   santa.addEventListener('click',()=>{if(!festive())return;const r=santa.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/3,42,true);santa.classList.add('is-waving');clearTimeout(waveTimer);waveTimer=setTimeout(()=>santa.classList.remove('is-waving'),650);});
   surprise.addEventListener('click',()=>{const r=surprise.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,58,true);peek();skyEvent();});
   let lastTouch=0;
@@ -91,22 +97,36 @@
     [...page.querySelectorAll(cards)].forEach((el,i)=>{if(!el.closest('[hidden]'))observe(el,i*35)});
   }
   document.addEventListener('isp:v2route',scan);
+  const controls=[];
+  const motionToggle=make('button','isp-xmas-only winter-motion-toggle');
+  motionToggle.type='button';
+  document.body.append(motionToggle);
+  function updateControls(){
+    for(const {b,value} of controls)b.setAttribute('aria-pressed',String(mode===value));
+    motionToggle.textContent=mode==='off'?'تشغيل المؤثرات':'إيقاف المؤثرات';
+    motionToggle.setAttribute('aria-pressed',String(mode!=='off'));
+  }
+  function setMode(value){
+    mode=value;root.dataset.ispMotion=mode;
+    try{localStorage.setItem(key,mode)}catch{}
+    if(mode==='off')document.querySelectorAll('.motion-enter').forEach(el=>el.classList.remove('motion-enter'));
+    updateControls();syncSeason();document.dispatchEvent(new CustomEvent('isp:motionchange',{detail:mode}));
+  }
+  motionToggle.addEventListener('click',()=>setMode(mode==='off'?'max':'off'));
   const settings=document.querySelector('#settings');
   if(settings){
     const card=make('div','v2-settings-card motion-settings');
     card.innerHTML='<span class="v2-card-icon" aria-hidden="true">✦</span><div><h3>المؤثرات المتحركة</h3><p>تحكّم بكمية الحركة والمفاجآت على جهازك.</p></div>';
     const choices=make('div','motion-choices');choices.setAttribute('role','group');choices.setAttribute('aria-label','مستوى المؤثرات');
-    const buttons=[];
     [['max','قصوى'],['normal','متوسطة'],['off','إيقاف']].forEach(([value,label])=>{
-      const b=make('button','',label);b.type='button';buttons.push({b,value});choices.append(b);
-      b.addEventListener('click',()=>{mode=value;root.dataset.ispMotion=mode;try{localStorage.setItem(key,mode)}catch{};updateButtons();syncSeason();});
+      const b=make('button','',label);b.type='button';controls.push({b,value});choices.append(b);
+      b.addEventListener('click',()=>setMode(value));
     });
-    const updateButtons=()=>buttons.forEach(({b,value})=>b.setAttribute('aria-pressed',String(mode===value)));
-    updateButtons();card.append(choices);settings.append(card);
+    card.append(choices);settings.append(card);
   }
   let preference=root.dataset.ispPreference;
   new MutationObserver(()=>{if(preference!==root.dataset.ispPreference){preference=root.dataset.ispPreference;syncSeason();}}).observe(root,{attributes:true,attributeFilter:['data-isp-preference']});
   document.addEventListener('visibilitychange',syncSeason);
   if(media.addEventListener)media.addEventListener('change',syncSeason);else if(media.addListener)media.addListener(syncSeason);
-  scan();syncSeason();
+  updateControls();scan();syncSeason();
 })();
