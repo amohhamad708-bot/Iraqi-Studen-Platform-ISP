@@ -55,9 +55,10 @@
     {id:'coffee',name:'القهوة | Coffee',h:30,mode:'paper'},
     {id:'lavender',name:'اللافندر | Lavender',h:262,mode:'pastel'}
   ].map(t=>({...t,...palette(t.h,t.mode),preset:true}));
-  const catalog=[...presets,...special,{...generated(0),name:'أحمر ليلي'}], byId=new Map(catalog.map(t=>[t.id,t]));
-  let preference='dark';
-  try{const saved=localStorage.getItem(key);if(byId.has(saved))preference=saved;else if(saved)localStorage.setItem(key,'dark');localStorage.removeItem('ispCustomThemeV1')}catch(e){}
+  const christmas={id:'christmas',name:'كريسماس | Christmas',mode:'night',preset:true,bg:'#081b18',panel:'#152f27',surface2:'#214438',border:'#4f745d',ink:'#fff4dd',soft:'#c1d8ca',accent:'#f6d68d',primary:'#b92c43',active:'#305746',activeBorder:'#eed18b',onPrimary:'#ffffff',light:false};
+  const catalog=[christmas,...presets,...special,{...generated(0),name:'أحمر ليلي'}], byId=new Map(catalog.map(t=>[t.id,t]));
+  let preference='christmas';
+  try{const saved=localStorage.getItem(key);if(byId.has(saved))preference=saved;else if(saved)localStorage.setItem(key,'christmas');localStorage.removeItem('ispCustomThemeV1')}catch(e){}
   const dynamicKeys=['--bg','--panel','--panel2','--line','--muted','--text','--blue','--blue2','--gold','--isp-surface','--isp-surface2','--isp-inset','--isp-border','--isp-accent','--isp-strong','--isp-soft','--isp-primary','--isp-on-primary','--isp-active','--isp-active-border','--isp-shadow','--isp-top','--isp-note','--isp-success','--isp-error','--isp-book-a','--isp-book-b'];
   function apply(){
     const actual=preference==='system'?(media.matches?'dark':'light'):preference;
@@ -273,6 +274,8 @@ html:is([data-isp-theme="midnight"],[data-isp-theme="purple"],[data-isp-theme="e
 /* The science diagrams, colored periodic elements and 3D stages retain their own palettes. */
 
 </style>
+<link rel="stylesheet" href="christmas.css?v=1">
+<script defer src="christmas.js?v=1"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -1119,7 +1122,7 @@ root.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{
 <nav id="ispSideNav" aria-label="قائمة الأقسام" inert><div style="display:flex;justify-content:space-between;align-items:center"><strong>أقسام المنصّة</strong><button id="ispSideClose" type="button" aria-label="إغلاق القائمة">×</button></div><a href="#home">الرئيسية</a><a href="#subjects">المواد الدراسية</a><a href="#assistant">اسأل المنصّة</a><a href="#space">الرحلة الفضائية</a><a href="#atlas">أعضاء الإنسان</a><a href="#periodic">الجدول الدوري</a><a href="#drawing">تعليم الرسم</a><a href="#lab">المختبر الافتراضي</a><a href="#planner">منظّم الدراسة</a><a href="#about">عن المنصّة</a></nav>
 <script>(()=>{const t=document.getElementById('ispSideToggle'),n=document.getElementById('ispSideNav'),c=document.getElementById('ispSideClose');function set(open,focus=true){n.classList.toggle('open',open);n.inert=!open;t.setAttribute('aria-expanded',String(open));if(focus)(open?c:t).focus()}t.addEventListener('click',()=>set(!n.classList.contains('open')));c.addEventListener('click',()=>set(false));n.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>set(false,false)));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&n.classList.contains('open'))set(false)});document.addEventListener('pointerdown',e=>{if(n.classList.contains('open')&&!n.contains(e.target)&&!t.contains(e.target))set(false,false)})})();</script>
 <dialog id="ispThemeStore" aria-labelledby="tsTitle">
-  <div class="ts-header"><div><h2 id="tsTitle">متجر ثيمات ISP</h2><p>اختر من 17 مظهرًا مجانيًا للمنصّة.</p></div><button type="button" class="ts-close" id="tsClose" aria-label="إغلاق متجر الثيمات">×</button></div>
+  <div class="ts-header"><div><h2 id="tsTitle">متجر ثيمات ISP</h2><p>اختر من 18 مظهرًا مجانيًا للمنصّة.</p></div><button type="button" class="ts-close" id="tsClose" aria-label="إغلاق متجر الثيمات">×</button></div>
   <div class="ts-content">
     <div class="ts-current" aria-live="polite"><i aria-hidden="true"></i><strong id="tsCurrent"></strong><small id="tsSaved">اختيارك محفوظ على هذا الجهاز</small></div>
     <div class="ts-tools"><input type="search" class="ts-search" id="tsSearch" aria-label="ابحث عن ثيم" placeholder="ابحث عن لون أو رقم الثيم…"><div class="ts-filters" role="group" aria-label="تصفية الثيمات"><button type="button" data-ts-filter="all" aria-pressed="true">الكل</button><button type="button" data-ts-filter="preset" aria-pressed="false">المختارة</button><button type="button" data-ts-filter="dark" aria-pressed="false">داكنة</button><button type="button" data-ts-filter="light" aria-pressed="false">فاتحة</button></div></div>
@@ -1142,7 +1145,7 @@ root.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{
   }
   function sync(){
     const selected=A.selected();$('tsCurrent').textContent='الثيم الحالي: '+selected.name;
-    let saved=false;try{saved=localStorage.getItem('ispAppearanceV1')===selected.id||(selected.id==='dark'&&!localStorage.getItem('ispAppearanceV1'))}catch(e){}
+    let saved=false;try{saved=localStorage.getItem('ispAppearanceV1')===selected.id||(selected.id==='christmas'&&!localStorage.getItem('ispAppearanceV1'))}catch(e){}
     $('tsSaved').textContent=saved?'اختيارك محفوظ على هذا الجهاز':'تم التطبيق لهذه الجلسة';
     trigger.title='متجر الثيمات: '+selected.name;trigger.setAttribute('aria-label','متجر الثيمات، الحالي: '+selected.name);
     grid.querySelectorAll('[data-ts-id]').forEach(b=>{const active=b.dataset.tsId===selected.id;b.setAttribute('aria-pressed',String(active));b.querySelector('.ts-card-title b').textContent=active?'✓':''});
