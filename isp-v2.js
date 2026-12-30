@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 const pages=new Map([...document.querySelectorAll('[data-v2-view]')].map(el=>[el.dataset.v2View,el]));
-const titles={bookworld:'داخل الكتاب',home:'الرئيسية',subjects:'المكتبة الإلكترونية',lab:'المختبر العلمي','lab/experiments':'التجارب الافتراضية','lab/atlas':'أعضاء الإنسان','lab/periodic':'الجدول الدوري','lab/space':'الرحلة الفضائية','lab/drawing':'الرسم العلمي',planner:'منظّم الدراسة',settings:'الإعدادات',about:'عن المنصّة'};
+const titles={home:'الرئيسية',subjects:'المكتبة الإلكترونية',lab:'المختبر العلمي','lab/experiments':'التجارب الافتراضية','lab/atlas':'أعضاء الإنسان','lab/periodic':'الجدول الدوري','lab/space':'الرحلة الفضائية','lab/drawing':'الرسم العلمي',planner:'منظّم الدراسة',settings:'الإعدادات',about:'عن المنصّة'};
 const aliases={space:'lab/space',atlas:'lab/atlas',periodic:'lab/periodic',drawing:'lab/drawing',assistant:'home',library:'subjects'};
 const loading=document.getElementById('v2Loading'),drawer=document.getElementById('ispNavDrawer'),menu=document.getElementById('menuToggle');
 const scripts=new Map(),ready=new Set(),pending=new Map();
