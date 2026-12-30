@@ -34,13 +34,13 @@ function renderSubjects(filter=""){
   grid.innerHTML="";
   subjects.filter(s=>(s.name+" "+s.desc).includes(filter.trim())).forEach((s,i)=>{
     const card=document.createElement("button");card.type="button";card.className="subject-card"+(s.noBook?" no-book":"");
-    card.innerHTML=`<div class="subject-top"><span class="subject-icon">${s.icon}</span><span class="subject-number">${String(i+1).padStart(2,"0")}</span></div><h3>${s.name}</h3><p>${s.desc}</p><span class="subject-arrow">↙</span>`;
+    card.innerHTML=`<h3>${s.name}</h3><p>${s.desc}</p><span class="v2-subject-action">${s.noBook?"عرض المادة":"فتح الكتاب"} <span aria-hidden="true">←</span></span>`;
     card.addEventListener("click",()=>openSubject(s));grid.appendChild(card);
   });
   if(!grid.children.length)grid.innerHTML='<p class="library-note">لم نعثر على مادة بهذا الاسم.</p>';
 }
 function openSubject(s){
-  activeSubject=s;document.getElementById("dialogIcon").textContent=s.icon;document.getElementById("dialogTitle").textContent=s.name;
+  activeSubject=s;document.getElementById("dialogIcon").textContent="";document.getElementById("dialogTitle").textContent=s.name;
   document.getElementById("dialogDescription").textContent=s.detail;
   refreshFile();dialog.showModal();
 }
@@ -70,29 +70,4 @@ function refreshFile(){
 document.getElementById("dialogClose").addEventListener("click",()=>dialog.close());
 dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close()});
 document.getElementById("subjectSearch").addEventListener("input",e=>renderSubjects(e.target.value));
-const select=document.getElementById("questionSubject");subjects.forEach(s=>{const o=document.createElement("option");o.value=s.name;o.textContent=s.name;select.appendChild(o)});
 renderSubjects();
-document.getElementById("menuToggle").addEventListener("click",()=>document.querySelector(".nav-links").classList.toggle("open"));
-document.querySelectorAll(".nav-links a").forEach(a=>a.addEventListener("click",()=>document.querySelector(".nav-links").classList.remove("open")));
-
-const form=document.getElementById("questionForm"),input=document.getElementById("questionInput"),messages=document.getElementById("chatMessages");
-function addMessage(text,who){const div=document.createElement("div");div.className="message "+who;const label=document.createElement("span");label.className="message-label";label.textContent=who==="user"?"أنت":"مساعد المنصّة";div.append(label,document.createTextNode(text));messages.appendChild(div);messages.scrollTop=messages.scrollHeight}
-function demoAnswer(q,subject){
-  const lower=q.toLowerCase();
-  if(/مرحبا|السلام|هلا|اهلا/.test(lower))return "أهلاً وسهلاً! 🌟 اكتب اسم الدرس أو السؤال الذي تريد فهمه، وسنبدأ معاً.";
-  if(/شكرا|مشكور/.test(lower))return "العفو! سعيد بمساعدتك. استمر بالسؤال والمراجعة، وبالتوفيق في دراستك 💙";
-  if(/رياضيات|جمع|طرح|ضرب|قسمة|معادلة/.test(lower)||subject==="الرياضيات")return "حتى أشرح المسألة بدقة، أرسل نص السؤال كاملاً أو صورة واضحة له. سنحلّها خطوة بخطوة: نحدد المعطيات، ثم نختار القانون أو العملية المناسبة، وبعدها نتحقق من الناتج.";
-  if(/فيزياء|سرعة|قوة|طاقة/.test(lower)||subject==="الفيزياء")return "لفهم سؤال الفيزياء، اكتب المعطيات والمطلوب أولاً. بعد ذلك نحدد القانون المناسب، ونعوّض القيم مع الانتباه إلى وحدات القياس. أرسل نص المسألة لأشرحها بالتفصيل.";
-  if(/كيمياء|عنصر|ذرة|تفاعل/.test(lower)||subject==="الكيمياء")return "في الكيمياء نبدأ بتحديد المفاهيم أو المواد المذكورة في السؤال، ثم نرتّب المعلومات ونشرح العلاقة بينها. أرسل نص السؤال أو اسم الموضوع حتى تكون الإجابة دقيقة.";
-  if(/انجليزي|english|فرنسي|فرنسية/.test(lower))return "أرسل الجملة أو القاعدة التي تريد شرحها، وسأساعدك في فهم المعنى وترتيب القاعدة مع مثال بسيط.";
-  return `وصلني سؤالك${subject?" في مادة "+subject:""}! هذه نسخة تجريبية من واجهة المساعد، وليست متصلة حالياً بنموذج ذكاء اصطناعي. لتمكين إجابات ذكية حقيقية، شغّل الخادم الموجود في مجلد المشروع وأضف مفتاح API في ملف البيئة كما هو موضح في README.`;
-}
-form.addEventListener("submit",async e=>{
-  e.preventDefault();const q=input.value.trim();if(!q)return;const subject=select.value;addMessage(q,"user");input.value="";
-  const pending=document.createElement("div");pending.className="message bot";pending.textContent="أفكّر في سؤالك...";messages.appendChild(pending);messages.scrollTop=messages.scrollHeight;
-  try{
-    const response=await fetch("/api/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,subject})});
-    if(!response.ok)throw new Error("API unavailable");const data=await response.json();pending.textContent=data.answer||"لم أتمكن من إنشاء إجابة.";
-    document.getElementById("assistantMode").textContent="متصل بالذكاء الاصطناعي";
-  }catch{pending.textContent=demoAnswer(q,subject);document.getElementById("assistantMode").textContent="وضع تجريبي";}
-});

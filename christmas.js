@@ -8,7 +8,7 @@
   const colors=['#ffcf71','#f06573','#83dba9','#ffefcf'];
   for(let i=0;i<32;i++){const bulb=node('i','');bulb.style.setProperty('--bulb',colors[i%colors.length]);bulb.style.setProperty('--tilt',((i%3-1)*14)+'deg');bulb.style.setProperty('--wait',-(i%7)*.44+'s');lights.append(bulb)}
   top.append(lights);
-  const banner=node('div','isp-xmas-only xmas-banner','<b class="xmas-banner-mark" aria-hidden="true">🎄</b><div><strong>عيد ميلاد مجيد وعام جديد سعيد!</strong><br><span>أمنياتنا لكم بالنجاح والفرح.</span></div><em dir="ltr">MERRY CHRISTMAS<br>ISP</em>');main.prepend(banner);
+  const banner=node('div','isp-xmas-only xmas-banner','<b class="xmas-banner-mark" aria-hidden="true">🎄</b><div><strong>عيد ميلاد مجيد وعام جديد سعيد!</strong><br><span>أمنياتنا لكم بالنجاح والفرح.</span></div><em dir="ltr">MERRY CHRISTMAS<br>ISP</em>');(main.querySelector('[data-v2-view="home"]')||main).prepend(banner);
   const gifts=node('div','isp-xmas-only xmas-gifts','<div class="xmas-tree"><b></b><i></i><i></i><i></i><strong>✦</strong><span></span></div><div class="xmas-gift"></div><div class="xmas-gift second"></div><div class="xmas-candy"></div>');gifts.setAttribute('aria-hidden','true');art.append(gifts);
   const snow=node('div','isp-xmas-only xmas-snow');snow.setAttribute('aria-hidden','true');
   for(let i=0;i<40;i++){const flake=node('i','',i%5===0?'❄':'•');const rand=(min,max)=>min+Math.random()*(max-min);const duration=rand(12,25);for(const [k,v] of Object.entries({x:rand(0,100)+'%',size:rand(7,19)+'px',opacity:rand(.2,.55).toFixed(2),duration:duration+'s',delay:-rand(0,duration)+'s',drift:rand(-65,65)+'px'}))flake.style.setProperty('--'+k,v);snow.append(flake)}
